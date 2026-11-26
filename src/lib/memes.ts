@@ -80,7 +80,7 @@ const data: Record<number, [string, string]> = {
 	78: ["78 giri: il vinile della nonna.", "vinyl record spinning"],
 	79: ["Au: oro. Goldmember ti chiama.", "gold bars gif"],
 	80: ["Il giro del mondo in 80 giorni.", "around the world in 80 days"],
-	81: ["Sweep the leg! Cobra Kai non ha pietà.", "cobra kai sweep the leg"],
+	81: ["Un giorno buio per gli informatici", "dmi 81 meme"],
 	82: ["Sheesh. 82, sheesh.", "sheesh meme"],
 	83: ["Hello darkness, my old friend... 83.", "hello darkness my old friend"],
 	84: ["1984: il Grande Fratello ti guarda.", "big brother is watching you"],
@@ -90,7 +90,7 @@ const data: Record<number, [string, string]> = {
 	88: ["88 miglia orarie: Grande Giove!", "delorean 88 mph"],
 	89: ["1989: cade il Muro di Berlino.", "berlin wall falls"],
 	90: ["La paura! Novanta, la paura.", "jump scare gif"]
-};;
+};
 
 const files = import.meta.glob("./memes/*", {
   eager: true,

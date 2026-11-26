@@ -16,6 +16,7 @@ Nella modalità debug (`npm run dev`, bottone DEBUG) si vede subito quali numeri
 |---|-----------|
 | 4 | Fatto: Mr Fantastic (Fantastici 4). |
 | 18 | Serve una gif: "18 politico, trenta di questi fanno una laurea" (la didascalia è già cambiata). Query proposte: `graduation cap throw`, `laurea`, `18 politico`. |
+| 81 | Didascalia tua: "Un giorno buio per gli informatici". Il file è ancora il Karate Kid (Cobra Kai) e non c'entra: serve un media nuovo (sul DMI / informatici). |
 | 32, 34, 35, 36, 39, 44 | Non piacevano: file rimossi, serve un'idea nuova. |
 
 ## 2. Rimossi perché forzati: da rivedere
