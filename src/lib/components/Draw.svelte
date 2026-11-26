@@ -9,8 +9,9 @@
 	let shown = $state<number | null>(null); // numero mostrato nella palla grande (anche durante il rullo)
 	let confirmReset = $state(false);
 
-	const meme = $derived(game.current && !spinning ? memeFor(game.current) : null);
-	const big = $derived(spinning ? shown : game.current);
+	const cur = $derived(game.preview ?? game.current);
+	const meme = $derived(cur && !spinning ? memeFor(cur) : null);
+	const big = $derived(spinning ? shown : cur);
 
 	function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
 
@@ -40,27 +41,29 @@
 <aside class="panel">
 	<div class="ballwrap">
 		<div class="bigball" class:spin={spinning} class:empty={big === null}>
-			{#key spinning ? 0 : game.current}<span class="num" class:land={!spinning && big !== null}>{big ?? '?'}</span>{/key}
+			{#key spinning ? 0 : cur}<span class="num" class:land={!spinning && big !== null}>{big ?? '?'}</span>{/key}
 		</div>
 	</div>
 
-	<div class="memecard" class:ready={!!meme}>
-		{#if meme}
-			{#key game.current}
-				<div class="media">
-					{#if meme.src && meme.video}
-						<video src={meme.src} autoplay muted loop playsinline></video>
-					{:else if meme.src}
-						<img src={meme.src} alt={meme.caption} />
-					{:else}
-						<div class="soon">🎱</div>
-					{/if}
-				</div>
-				<p>{meme.caption}</p>
-			{/key}
-		{:else}
-			<p class="hint">{game.done ? 'TOMBOLA! Sono usciti tutti i numeri.' : spinning ? 'Estrazione in corso…' : 'Premi ESTRAI per far partire la tombola'}</p>
-		{/if}
+	<div class="memecard">
+		<div class="media">
+			{#if meme}
+				{#key cur}
+					<div class="fill">
+						{#if meme.src && meme.video}
+							<video src={meme.src} autoplay muted loop playsinline></video>
+						{:else if meme.src}
+							<img src={meme.src} alt={meme.caption} />
+						{:else}
+							<div class="soon">🎱</div>
+						{/if}
+					</div>
+				{/key}
+			{:else}
+				<p class="hint">{game.done ? 'TOMBOLA! Sono usciti tutti i numeri.' : spinning ? 'Estrazione in corso…' : 'Premi ESTRAI per far partire la tombola'}</p>
+			{/if}
+		</div>
+		<p class="cap">{meme?.caption ?? ''}</p>
 	</div>
 
 	<button class="go" onclick={extract} disabled={spinning || game.done}>{game.done ? 'FINITA' : spinning ? '…' : 'ESTRAI'}</button>
@@ -99,14 +102,15 @@
 	@keyframes land { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
 	@keyframes shake { 0%, 100% { transform: translate(0) rotate(0); } 25% { transform: translate(-4px, 3px) rotate(-3deg); } 75% { transform: translate(4px, -3px) rotate(3deg); } }
 
-	.memecard { width: 100%; min-height: 150px; border-radius: 18px; background: rgb(10 3 35 / .55); padding: 10px; text-align: center; }
-	.memecard.ready { animation: slide .5s cubic-bezier(.2, 1.3, .4, 1); }
-	@keyframes slide { from { transform: translateY(24px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
-	.media { border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; max-height: 280px; }
-	.media :is(img, video) { width: 100%; max-height: 280px; object-fit: contain; display: block; }
-	.soon { font-size: 4rem; padding: 24px; }
-	.memecard p { margin: 10px 4px 2px; font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
-	.memecard .hint { opacity: .8; padding: 40px 8px; font-weight: 600; }
+	/* dimensioni fisse: il riquadro non cambia forma qualunque sia il meme */
+	.memecard { width: 100%; border-radius: 18px; background: rgb(10 3 35 / .55); padding: 10px; text-align: center; }
+	.media { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
+	.fill { position: absolute; inset: 0; display: grid; place-items: center; animation: fadein .45s ease-out; }
+	@keyframes fadein { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+	.fill :is(img, video) { width: 100%; height: 100%; object-fit: contain; display: block; }
+	.soon { font-size: 4rem; }
+	.cap { margin: 10px 4px 0; min-height: 2.5em; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+	.hint { margin: 0; padding: 0 16px; opacity: .85; font-weight: 600; }
 
 	.go {
 		font-family: var(--display); font-size: 1.7rem; letter-spacing: .04em; color: #3a1d00; border: 0; border-radius: 999px; padding: 12px 52px;
@@ -125,5 +129,5 @@
 	.foot { display: flex; gap: 14px; align-items: center; font-size: .9rem; opacity: .9; flex-wrap: wrap; justify-content: center; }
 	.link { background: none; border: 0; color: #ffd84a; text-decoration: underline; padding: 4px; }
 	.link:disabled { opacity: .4; cursor: default; }
-	@media (prefers-reduced-motion: reduce) { .bigball.spin, .num.land, .memecard.ready { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .bigball.spin, .num.land, .fill { animation: none; } }
 </style>

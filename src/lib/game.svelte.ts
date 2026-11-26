@@ -7,6 +7,7 @@ const secureRand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32
 class Game {
 	drawn = $state<number[]>([]); // in ordine di estrazione
 	remaining = $derived(Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !this.drawn.includes(n)));
+	preview = $state<number | null>(null); // solo modalità debug (dev): mostra un numero senza estrarlo
 	current = $derived(this.drawn.at(-1) ?? null);
 	previous = $derived(this.drawn.slice(-4, -1).reverse()); // ultimi 3 prima dell'attuale
 	done = $derived(this.drawn.length >= 90);

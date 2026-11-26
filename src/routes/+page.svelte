@@ -4,6 +4,7 @@
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
 	import { strip } from '#lib/lights.ts';
+	import Debug from '#lib/components/Debug.svelte';
 
 	onMount(() => game.load());
 </script>
@@ -28,8 +29,10 @@
 	</div>
 </main>
 
+{#if import.meta.env.DEV}<Debug />{/if}
+
 <style>
-	main { position: relative; z-index: 1; max-width: 1500px; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px) 48px; }
+	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
 	.top { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 3vw, 60px); margin-bottom: 34px; }
 	.bigstar { flex: 0 0 auto; width: clamp(54px, 9vw, 130px); filter: drop-shadow(0 4px 6px rgb(0 0 0 / .4)); animation: bob 4s ease-in-out infinite; }
 	.bigstar.l { transform: rotate(-12deg); } .bigstar.r { transform: rotate(14deg); animation-delay: 1s; }
@@ -54,8 +57,8 @@
 	}
 	@keyframes glow { 0%, 100% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 18px rgb(247 185 40 / .3); } 50% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 44px rgb(247 185 40 / .75); } }
 
-	.grid { display: grid; gap: 22px; align-items: start; }
-	@media (min-width: 1000px) { .grid { grid-template-columns: 360px 1fr; } .grid > :global(aside) { position: sticky; top: 24px; } }
+	.grid { display: grid; gap: 22px; align-items: center; justify-content: center; width: 100%; }
+	@media (min-width: 1000px) { .grid { grid-template-columns: 360px minmax(0, 1fr); } }
 	@media (prefers-reduced-motion: reduce) { .sign, .bigstar { animation: none; } }
 	@media (max-width: 520px) { .bigstar { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
 </style>

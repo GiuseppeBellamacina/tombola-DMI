@@ -17,7 +17,7 @@
 	--c9: #566f8c; --t9: #e6edf3;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-height: 100%; }
+html, body { margin: 0; min-height: 100%; overflow-x: clip; }
 body {
 	font-family: var(--font);
 	font-weight: 600;
