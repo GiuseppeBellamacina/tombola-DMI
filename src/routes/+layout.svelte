@@ -23,7 +23,6 @@
 <Decor />
 
 {@render children()}
-<Decor front />
 
 <style>
 	.frame { position: fixed; inset: 0; pointer-events: none; z-index: 5; border: 2px solid rgb(247 185 40 / 0.55); margin: 10px; border-radius: 22px; }
