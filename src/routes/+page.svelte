@@ -84,7 +84,7 @@
 
 	.sign {
 		position: relative; width: min(860px, 100%); text-align: center; padding: 40px 44px 38px; border-radius: 28px;
-		background: linear-gradient(180deg, #ee4a5e, #c61d37 55%, #a5122c); border: 6px solid var(--gold);
+		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27); border: 7px solid var(--gold);
 		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25); animation: glow 2.4s ease-in-out infinite;
 	}
 	.strip { position: absolute; display: flex; justify-content: space-between; align-items: center; }
@@ -93,7 +93,8 @@
 	.strip.top { top: 12px; } .strip.bottom { bottom: 12px; } .strip.left { left: 12px; } .strip.right { right: 12px; }
 	h1 {
 		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 6.2vw, 4.6rem); line-height: 1.1; color: #fff;
-		-webkit-text-stroke: clamp(2px, .35vw, 4px) var(--gold); paint-order: stroke fill; text-shadow: 4px 5px 0 #6b0d1f, 0 0 24px rgb(255 220 120 / .5);
+		-webkit-text-stroke: clamp(3px, .5vw, 6px) var(--gold); paint-order: stroke fill;
+		text-shadow: 1px 1px 0 #7a0f22, 2px 2px 0 #7a0f22, 3px 3px 0 #7a0f22, 4px 4px 0 #6b0d1f, 5px 5px 0 #6b0d1f, 6px 7px 0 #5a0b1a, 0 0 28px rgb(255 220 120 / .55);
 	}
 	.sub {
 		display: inline-block; margin: 14px 0 0; padding: 4px 20px; white-space: nowrap;
