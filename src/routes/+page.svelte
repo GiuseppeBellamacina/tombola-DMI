@@ -3,15 +3,37 @@
 	import { game } from '#lib/game.svelte.ts';
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
-	import { strip } from '#lib/lights.ts';
 	import Debug from '#lib/components/Debug.svelte';
+	import { strip } from '#lib/lights.ts';
 
 	onMount(() => game.load());
+
+	const STAR = '50,4 62,37 97,38 69,59 80,93 50,73 20,93 31,59 3,38 38,37';
+	// stelline di contorno a ogni stella grande: [sinistra %, alto %, grandezza px, colore, ritardo s]
+	const minis: [number, number, number, string, number][] = [
+		[-38, 6, 26, '#ffd84a', 0], [112, -14, 20, '#ffffff', 0.8], [124, 52, 30, '#f7b928', 1.6],
+		[-26, 88, 20, '#9be7ff', 2.2], [40, 118, 24, '#e63950', 0.4], [60, -34, 18, '#1fb38f', 1.2]
+	];
 </script>
 
+{#snippet bigstar(side: string)}
+	<div class="starwrap {side}" aria-hidden="true">
+		<svg class="bigstar" viewBox="0 0 100 100">
+			<defs><linearGradient id="g{side}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8" /><stop offset=".55" stop-color="#f7b928" /><stop offset="1" stop-color="#d98a06" /></linearGradient></defs>
+			<polygon points={STAR} fill="url(#g{side})" stroke="#fff6c8" stroke-width="3.5" stroke-linejoin="round" />
+		</svg>
+		{#each minis as [x, y, s, c, d]}
+			<svg class="mini" viewBox="0 0 100 100" style="left:{x}%;top:{y}%;width:{s}px;animation-delay:{d}s"><polygon points={STAR} fill={c} stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linejoin="round" /></svg>
+		{/each}
+		<b class="shine" style="left:8%;top:6%"></b><b class="shine s2" style="left:86%;top:70%"></b>
+	</div>
+{/snippet}
+
 <main>
-	<div class="top">
-		<svg class="bigstar l" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#f7b928"/><stop offset="1" stop-color="#d98a06"/></linearGradient></defs><polygon points="50,4 62,37 97,38 69,59 80,93 50,73 20,93 31,59 3,38 38,37" fill="url(#gl)" stroke="#fff6c8" stroke-width="3.5" stroke-linejoin="round"/></svg>
+	<div class="hero">
+		<div class="rays" aria-hidden="true"></div>
+		<div class="beam" aria-hidden="true"></div>
+		{@render bigstar('l')}
 		<header class="sign">
 			<div class="strip sm top" {@attach strip('sign', 'top', 26)}></div>
 			<div class="strip sm right" {@attach strip('sign', 'right', 26)}></div>
@@ -20,7 +42,7 @@
 			<h1>TOMBOLA DMI</h1>
 			<p class="sub">★ BUONA FORTUNA A TUTTI ★</p>
 		</header>
-		<svg class="bigstar r" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#f7b928"/><stop offset="1" stop-color="#d98a06"/></linearGradient></defs><polygon points="50,4 62,37 97,38 69,59 80,93 50,73 20,93 31,59 3,38 38,37" fill="url(#gr)" stroke="#fff6c8" stroke-width="3.5" stroke-linejoin="round"/></svg>
+		{@render bigstar('r')}
 	</div>
 
 	<div class="grid">
@@ -33,10 +55,32 @@
 
 <style>
 	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
-	.top { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 3vw, 60px); margin-bottom: 34px; }
-	.bigstar { flex: 0 0 auto; width: clamp(54px, 9vw, 130px); filter: drop-shadow(0 4px 6px rgb(0 0 0 / .4)); animation: bob 4s ease-in-out infinite; }
-	.bigstar.l { transform: rotate(-12deg); } .bigstar.r { transform: rotate(14deg); animation-delay: 1s; }
+	.hero { position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 90px); margin-bottom: 34px; }
+
+	/* raggiera e fascio di luce che escono da dietro l'insegna */
+	.rays {
+		position: absolute; z-index: -2; left: 50%; top: 50%; width: min(2200px, 220vw); aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
+		background: repeating-conic-gradient(from 0deg, rgb(255 236 190 / .17) 0 5deg, transparent 5deg 15deg);
+		-webkit-mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%); mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%);
+		animation: spin 140s linear infinite;
+	}
+	.beam {
+		position: absolute; z-index: -1; left: 50%; bottom: 40%; width: min(760px, 90%); height: 100vh; translate: -50% 0; pointer-events: none;
+		background: linear-gradient(to top, rgb(255 226 150 / .55), rgb(255 200 255 / .16) 55%, transparent 100%);
+		clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); filter: blur(10px); animation: beam 5s ease-in-out infinite;
+	}
+	@keyframes spin { to { rotate: 360deg; } }
+	@keyframes beam { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+	.starwrap { position: relative; flex: 0 0 auto; width: clamp(58px, 9.5vw, 140px); }
+	.starwrap.l { rotate: -12deg; } .starwrap.r { rotate: 14deg; }
+	.bigstar { display: block; width: 100%; filter: drop-shadow(0 4px 8px rgb(0 0 0 / .45)) drop-shadow(0 0 14px rgb(247 185 40 / .45)); animation: bob 4s ease-in-out infinite; }
+	.starwrap.r .bigstar { animation-delay: 1s; }
+	.mini { position: absolute; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .4)); animation: bob 3.4s ease-in-out infinite; }
+	.shine { position: absolute; width: 22%; aspect-ratio: 1; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: glint 2.6s ease-in-out infinite; }
+	.shine.s2 { animation-delay: 1.3s; width: 16%; }
 	@keyframes bob { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -8px; scale: 1.08; } }
+	@keyframes glint { 0%, 100% { opacity: 0; scale: .3; } 50% { opacity: 1; scale: 1; } }
 
 	.sign {
 		position: relative; width: min(860px, 100%); text-align: center; padding: 40px 44px 38px; border-radius: 28px;
@@ -59,6 +103,6 @@
 
 	.grid { display: grid; gap: 22px; align-items: center; justify-content: center; width: 100%; }
 	@media (min-width: 1000px) { .grid { grid-template-columns: 360px minmax(0, 1fr); } }
-	@media (prefers-reduced-motion: reduce) { .sign, .bigstar { animation: none; } }
-	@media (max-width: 520px) { .bigstar { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
+	@media (prefers-reduced-motion: reduce) { .sign, .bigstar, .mini, .shine, .rays, .beam { animation: none; } .shine { opacity: .8; } }
+	@media (max-width: 700px) { .starwrap { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
 </style>

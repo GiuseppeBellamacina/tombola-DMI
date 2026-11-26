@@ -6,7 +6,7 @@
 	const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
 	const confetti = Array.from({ length: 80 }, () => ({ x: rnd() * 100, y: rnd() * 100, w: 4 + rnd() * 9, h: 2 + rnd() * 4, r: rnd() * 360, c: pick(colors), round: rnd() < 0.25, d: rnd() * 5, t: 5 + rnd() * 6 }));
-	const stars = Array.from({ length: 16 }, () => ({ x: rnd() * 100, y: rnd() * 100, s: 14 + rnd() * 22, r: rnd() * 40 - 20, c: pick(['#f7b928', '#f7b928', '#ffd84a', '#e63950', '#1fb38f', '#9be7ff']), d: rnd() * 4 }));
+	const stars = Array.from({ length: 34 }, () => ({ x: rnd() * 100, y: rnd() * 100, s: 14 + rnd() * 22, r: rnd() * 40 - 20, c: pick(['#f7b928', '#f7b928', '#ffd84a', '#e63950', '#1fb38f', '#9be7ff']), d: rnd() * 4 }));
 	const sparks = Array.from({ length: 34 }, () => ({ x: rnd() * 100, y: rnd() * 100, s: 8 + rnd() * 22, d: rnd() * 4, w: rnd() < 0.8 }));
 </script>
 
