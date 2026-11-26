@@ -29,6 +29,7 @@
 	</div>
 {/snippet}
 
+<div class="page">
 <main>
 	<div class="hero">
 		<div class="rays" aria-hidden="true"></div>
@@ -50,10 +51,13 @@
 		<Board />
 	</div>
 </main>
+</div>
 
 {#if import.meta.env.DEV}<Debug />{/if}
 
 <style>
+	/* ritaglia raggiera e fascio: senza, sbordano e fanno scorrere la pagina */
+	.page { position: relative; overflow: clip; }
 	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
 	.hero { position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 90px); margin-bottom: 34px; }
 
