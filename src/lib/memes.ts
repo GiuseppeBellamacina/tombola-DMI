@@ -10,7 +10,7 @@ const data: Record<number, [string, string]> = {
     "gta 6 meme",
   ],
   7: ["Se7en: cosa c'è nella scatola?!", "what is in the box se7en"],
-  8: ["La Magic 8 Ball dice: 'Molto probabile'.", "magic 8 ball"],
+  8: ["La Magic 8 Ball dice: 'Outlook not so good'.", "magic 8 ball"],
   9: ["Nine-Nine! Cool cool cool cool.", "brooklyn nine-nine cool cool cool"],
   10: ["Il numero 10 per eccellenza.", "totti 10 gol"],
   11: ["Undici: Eleven fa il naso che sanguina.", "eleven stranger things"],
