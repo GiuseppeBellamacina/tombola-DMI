@@ -11,7 +11,7 @@
 			<div class="track">
 				{#each nums as n}
 					<div class="ball" class:hit={game.drawn.includes(n)} class:now={game.current === n} class:off={OFF.has(n)} role="cell" aria-label="{n}{game.drawn.includes(n) ? ' estratto' : ''}">
-						<span>{n}</span>
+						<span>{OFF.has(n) ? "🎱" : n}</span>
 					</div>
 				{/each}
 			</div>
@@ -37,7 +37,7 @@
 		color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c), #fff 35%), var(--c) 65%);
 		border-color: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 14px var(--c); animation: pop .6s cubic-bezier(.3, 1.6, .5, 1);
 	}
-	.ball.off { opacity: .28; filter: grayscale(1); }
+	.ball.off { opacity: .45; font-size: clamp(.6rem, 1.3vw, 1.1rem); }
 	.ball.hit span { text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
 	.ball.now { animation: pop .6s cubic-bezier(.3, 1.6, .5, 1), pulse 1.1s ease-in-out .6s infinite; z-index: 1; }
 	@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
