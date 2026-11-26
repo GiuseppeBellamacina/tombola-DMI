@@ -145,7 +145,7 @@ export function memeFor(n: number): Meme {
   const [caption, query] = data[n];
   const src = byNum[n];
   return {
-    caption,
+    caption: OFF.has(n) ? "Meme in arrivo…" : caption,
     query,
     src,
     video: !!src && /\.(mp4|webm)(\?|$)/.test(src),
