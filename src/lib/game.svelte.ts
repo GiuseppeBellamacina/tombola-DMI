@@ -1,0 +1,33 @@
+const KEY = 'tombola-dmi-v1';
+
+import { pick } from './pick.ts';
+
+const secureRand = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+
+class Game {
+	drawn = $state<number[]>([]); // in ordine di estrazione
+	remaining = $derived(Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !this.drawn.includes(n)));
+	current = $derived(this.drawn.at(-1) ?? null);
+	previous = $derived(this.drawn.slice(-4, -1).reverse()); // ultimi 3 prima dell'attuale
+	done = $derived(this.drawn.length >= 90);
+
+	load() {
+		try {
+			const d = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+			if (Array.isArray(d) && new Set(d).size === d.length && d.every((n) => n >= 1 && n <= 90)) this.drawn = d;
+		} catch {}
+	}
+	draw(rand = secureRand): number | null {
+		if (this.done) return null;
+		const n = pick(this.remaining, rand);
+		this.drawn.push(n);
+		try { localStorage.setItem(KEY, JSON.stringify(this.drawn)); } catch {}
+		return n;
+	}
+	reset() {
+		this.drawn = [];
+		try { localStorage.removeItem(KEY); } catch {}
+	}
+}
+
+export const game = new Game();
