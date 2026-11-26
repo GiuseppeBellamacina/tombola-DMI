@@ -76,7 +76,7 @@
 	</div>
 
 	<div class="foot">
-		<span>{game.drawn.length}/90 estratti</span>
+		<span>{game.drawn.length}/{game.total} estratti</span>
 		{#if confirmReset}
 			<button class="link" onclick={() => { game.reset(); confirmReset = false; }}>Sicuro? Azzera</button>
 			<button class="link" onclick={() => (confirmReset = false)}>Annulla</button>

@@ -151,3 +151,8 @@ export function memeFor(n: number): Meme {
     video: !!src && /\.(mp4|webm)(\?|$)/.test(src),
   };
 }
+
+// Numeri fuori dal gioco finché non hanno un meme (vedi MEMES-TODO.md): non vengono estratti.
+export const OFF = new Set([
+  2, 7, 9, 12, 14, 15, 16, 17, 23, 24, 26, 29, 33, 34, 35, 36, 39, 40, 41, 43, 44, 49, 50, 54, 55, 58, 61, 62, 63, 65, 68, 70, 71, 72, 74, 76, 79, 82, 83, 86, 87, 89,
+]);

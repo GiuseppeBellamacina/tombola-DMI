@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { game } from '#lib/game.svelte.ts';
+	import { OFF } from '#lib/memes.ts';
 	const rows = Array.from({ length: 9 }, (_, r) => ({ r: r + 1, nums: Array.from({ length: 10 }, (_, i) => r * 10 + i + 1) }));
 </script>
 
@@ -9,7 +10,7 @@
 			<div class="label">{nums[0]}–{nums[9]}</div>
 			<div class="track">
 				{#each nums as n}
-					<div class="ball" class:hit={game.drawn.includes(n)} class:now={game.current === n} role="cell" aria-label="{n}{game.drawn.includes(n) ? ' estratto' : ''}">
+					<div class="ball" class:hit={game.drawn.includes(n)} class:now={game.current === n} class:off={OFF.has(n)} role="cell" aria-label="{n}{game.drawn.includes(n) ? ' estratto' : ''}">
 						<span>{n}</span>
 					</div>
 				{/each}
@@ -36,6 +37,7 @@
 		color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c), #fff 35%), var(--c) 65%);
 		border-color: #fff; box-shadow: 0 0 0 2px var(--c), 0 0 14px var(--c); animation: pop .6s cubic-bezier(.3, 1.6, .5, 1);
 	}
+	.ball.off { opacity: .28; filter: grayscale(1); }
 	.ball.hit span { text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
 	.ball.now { animation: pop .6s cubic-bezier(.3, 1.6, .5, 1), pulse 1.1s ease-in-out .6s infinite; z-index: 1; }
 	@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
