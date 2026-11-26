@@ -14,7 +14,7 @@ const data: Record<number, [string, string]> = {
 	12: ["12 uomini arrabbiati (e uno solo ha ragione).", "12 angry men"],
 	13: ["Venerdì 13: Jason ti ha estratto.", "friday the 13th jason"],
 	14: ["14 febbraio: San Valentino, single edition.", "valentines day single meme"],
-	15: ["15 minuti di celebrità. Li hai appena usati.", "fifteen minutes of fame"],
+	15: ["15 e 18 quanto fa? 33", "15 e 18 quanto fa 33"],
 	16: ["Sweet sixteen: la festa più imbarazzante.", "sweet sixteen meme"],
 	17: ["Diciassette: il gatto nero ti ha attraversato la strada.", "black cat crossing meme"],
 	18: ["18 politico: trenta di questi fanno una laurea.", "graduation cap throw"],

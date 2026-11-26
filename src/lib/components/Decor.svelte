@@ -5,11 +5,13 @@
 	let seed = front ? 99 : 7;
 	const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 	const colors = ['#f7b928', '#e63950', '#2f6fd6', '#1fb38f', '#e75a9f', '#ffffff', '#ee6a2b', '#9be7ff', '#b07cff'];
-	const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
+	// lo strato davanti resta nella metà bassa, così non copre stelle e insegna
+	const Y = () => (front ? 44 + rnd() * 56 : rnd() * 100);
+	const pick =<T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
 
-	const confetti = Array.from({ length: front ? 34 : 80 }, () => ({ x: rnd() * 100, y: rnd() * 100, w: 4 + rnd() * 9, h: 2 + rnd() * 4, r: rnd() * 360, c: pick(colors), round: rnd() < 0.25, d: rnd() * 5, t: 5 + rnd() * 6 }));
-	const stars = Array.from({ length: front ? 5 : 34 }, () => ({ x: rnd() * 100, y: rnd() * 100, s: 14 + rnd() * 22, r: rnd() * 40 - 20, c: pick(['#f7b928', '#f7b928', '#ffd84a', '#e63950', '#1fb38f', '#9be7ff']), d: rnd() * 4 }));
-	const sparks = Array.from({ length: front ? 16 : 34 }, () => ({ x: rnd() * 100, y: rnd() * 100, s: 8 + rnd() * 22, d: rnd() * 4, w: rnd() < 0.8 }));
+	const confetti = Array.from({ length: front ? 34 : 80 }, () => ({ x: rnd() * 100, y: Y(), w: 4 + rnd() * 9, h: 2 + rnd() * 4, r: rnd() * 360, c: pick(colors), round: rnd() < 0.25, d: rnd() * 5, t: 5 + rnd() * 6 }));
+	const stars = Array.from({ length: front ? 5 : 34 }, () => ({ x: rnd() * 100, y: Y(), s: 14 + rnd() * 22, r: rnd() * 40 - 20, c: pick(['#f7b928', '#f7b928', '#ffd84a', '#e63950', '#1fb38f', '#9be7ff']), d: rnd() * 4 }));
+	const sparks = Array.from({ length: front ? 16 : 34 }, () => ({ x: rnd() * 100, y: Y(), s: 8 + rnd() * 22, d: rnd() * 4, w: rnd() < 0.8 }));
 </script>
 
 <div class="decor" class:front aria-hidden="true">
