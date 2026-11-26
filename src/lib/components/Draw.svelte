@@ -2,6 +2,7 @@
 	import { game } from '#lib/game.svelte.ts';
 	import { memeFor } from '#lib/memes.ts';
 	import Confetti from './Confetti.svelte';
+	import { celebrate } from '#lib/lights.ts';
 
 	let confetti: Confetti;
 	let spinning = $state(false);
@@ -25,6 +26,7 @@
 		game.draw();
 		spinning = false;
 		confetti.burst();
+		celebrate();
 	}
 
 	function onkey(e: KeyboardEvent) {

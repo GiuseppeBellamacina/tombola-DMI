@@ -31,3 +31,13 @@ body {
 }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* lampadine create da src/lib/lights.ts */
+.bulb {
+	--b: 0.2; --c: #ffd84a;
+	display: block; flex: none; width: 13px; height: 13px; border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff 0 14%, var(--c) 60%);
+	opacity: calc(0.25 + 0.75 * var(--b));
+	box-shadow: 0 0 calc(var(--b) * 14px) calc(var(--b) * 3px) var(--c);
+}
+.strip.sm .bulb { width: 10px; height: 10px; }
