@@ -20,7 +20,7 @@
 		spinning = true;
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		// rullo cosmetico che rallenta; il numero vero esce solo alla fine, quindi il tabellone non spoilera.
-		for (let i = 0, d = 40; !reduced && i < 24; i++, d *= 1.12) {
+		for (let i = 0, d = 35; !reduced && i < 12; i++, d *= 1.15) {
 			shown = game.remaining[Math.floor(Math.random() * game.remaining.length)];
 			await sleep(d);
 		}
@@ -45,7 +45,7 @@
 		</div>
 	</div>
 
-	<div class="memecard">
+	<div class="memecard" class:blank={meme && !meme.src}>
 		<div class="media">
 			{#if meme}
 				{#key cur}
@@ -104,6 +104,7 @@
 
 	/* dimensioni fisse: il riquadro non cambia forma qualunque sia il meme */
 	.memecard { width: 100%; border-radius: 18px; background: rgb(10 3 35 / .55); padding: 10px; text-align: center; }
+	.memecard.blank { visibility: hidden; } /* senza meme: riquadro nascosto ma stesso ingombro */
 	.media { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
 	.fill { position: absolute; inset: 0; display: grid; place-items: center; animation: fadein .45s ease-out; }
 	@keyframes fadein { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
