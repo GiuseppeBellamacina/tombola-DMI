@@ -34,7 +34,7 @@ Giphy: ~100 richieste/ora, `node scripts/fetch-memes.mjs 1 90 N="query"`.
 - [ ] 79
 - [ ] 82
 - [ ] 83
-- [ ] 86
+- [x] 86
 - [ ] 87
 - [ ] 89
 
