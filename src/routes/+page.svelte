@@ -107,7 +107,7 @@
 	@keyframes glow { 0%, 100% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 18px rgb(247 185 40 / .3); } 50% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 44px rgb(247 185 40 / .75); } }
 
 	.grid { display: grid; gap: 22px; align-items: center; justify-content: center; width: 100%; }
-	@media (min-width: 1000px) { .grid { grid-template-columns: 360px minmax(0, 1fr); } }
+	@media (min-width: 1000px) { .grid { grid-template-columns: clamp(360px, 30vw, 450px) minmax(0, 1fr); } }
 	@media (prefers-reduced-motion: reduce) { .sign, .bigstar, .mini, .shine, .rays, .beam { animation: none; } .shine { opacity: .8; } }
 	@media (max-width: 700px) { .starwrap { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
 </style>
