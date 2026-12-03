@@ -8,7 +8,7 @@ const over = Object.fromEntries(process.argv.slice(4).map((a) => a.split(/=(.*)/
 const MAX = 2.5 * 1024 * 1024;
 
 const queries = {};
-for (const m of readFileSync('src/lib/memes.ts', 'utf8').matchAll(/^\t(\d+): \[.*, "([^"]*)"\],?\r?$/gm)) queries[m[1]] = m[2];
+for (const m of readFileSync('src/lib/memes.ts', 'utf8').matchAll(/^\s+(\d+): "([^"]*)",?\r?$/gm)) queries[m[1]] = m[2];
 mkdirSync('src/lib/memes', { recursive: true });
 
 for (let n = from; n <= to; n++) {
