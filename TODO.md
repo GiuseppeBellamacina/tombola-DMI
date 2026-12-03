@@ -8,7 +8,5 @@ Giphy: ~100 richieste/ora, `node scripts/fetch-memes.mjs 1 90 N="query"`.
 
 ## Con commento (gif aggiunta da Giphy, da controllare)
 
-- **15**: cambia gif. Nuova: "Math GIF" (Good Mythical Morning). Didascalia "15 e 18 quanto fa? 33".
 - **17**: gif. Nuova: "Black Cat Crossing". Didascalia invariata.
-- **33**: anni di Cristo. Didascalia ora "33 anni: l'età di Cristo."; gif "Jesus Christ Little Boy Dancing".
 - **40**: gif Disney dei 40 ladroni. Gif cercata con "aladdin king of thieves" (titolo non verificato).
