@@ -4,7 +4,6 @@ Numeri senza meme per ora. Sono in `OFF` (fondo di `src/lib/memes.ts`): non veng
 Quando un numero ha il suo file in `src/lib/memes/N.mp4` (o `.gif`, `.jpg`, `.png`) va tolto da `OFF`.
 Giphy: ~100 richieste/ora, `node scripts/fetch-memes.mjs 1 90 N="query"`.
 
-- [ ] 7
 - [ ] 12
 - [ ] 14
 - [ ] 23
@@ -41,5 +40,5 @@ Giphy: ~100 richieste/ora, `node scripts/fetch-memes.mjs 1 90 N="query"`.
 
 ## Con gif di Giphy da controllare
 
-- [ ] 17: gif "Black Cat Crossing", didascalia invariata
-- [ ] 40: gif Disney dei 40 ladroni, cercata con "aladdin king of thieves" (titolo non verificato)
+- [x] 17: gif "Black Cat Crossing", didascalia invariata
+- [x] 40: gif Disney dei 40 ladroni, cercata con "aladdin king of thieves" (titolo non verificato)

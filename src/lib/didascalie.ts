@@ -1,12 +1,12 @@
 // Didascalie dei meme: modificale qui, una riga per numero (testo tra virgolette).
 export const didascalie: Record<number, string> = {
   1: "Numero uno: Victory Royale!",
-  2: "Double tap. Regola n°2 di Zombieland.",
+  2: "Two Fast Two Furious: il numero due è il più veloce.",
   3: "Half-Life 3 confirmed.",
-  4: "I Fantastici 4: Mr Fantastic si allunga!",
+  4: "I Fantastici 4: il numero quattro è il più fantastico.",
   5: "Dammi il cinque!",
   6: "Non ci credo nemmeno io... dopo più di 13 anni di attesa.",
-  7: "Se7en: cosa c'è nella scatola?!",
+  7: "Seven Up: il sette che frizza.",
   8: "La Magic 8 Ball dice: 'Outlook not so good'.",
   9: "Nine-Nine! Cool cool cool cool.",
   10: "Guardamose",
