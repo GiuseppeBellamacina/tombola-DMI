@@ -121,7 +121,5 @@ export function memeFor(n: number): Meme {
   };
 }
 
-// Numeri fuori dal gioco finché non hanno un meme (vedi TODO.md): non vengono estratti.
-export const OFF = new Set([
-  12, 14, 23, 26, 29, 34, 35, 36, 39, 41, 43, 44, 49, 50, 54, 55, 58, 61, 62, 63, 65, 68, 70, 71, 72, 74, 76, 79, 82, 83, 87, 89,
-]);
+// Numeri fuori dal gioco (non estratti, oscurati nel tabellone). Vuoto: sono tutti estraibili.
+export const OFF = new Set<number>([]);
