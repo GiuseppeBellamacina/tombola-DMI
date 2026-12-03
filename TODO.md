@@ -4,14 +4,10 @@ Numeri senza meme per ora. Sono in `OFF` (fondo di `src/lib/memes.ts`): non veng
 Quando un numero ha il suo file in `src/lib/memes/N.mp4` (o `.gif`, `.jpg`, `.png`) va tolto da `OFF`.
 Giphy: ~100 richieste/ora, `node scripts/fetch-memes.mjs 1 90 N="query"`.
 
-- [ ] 2
 - [ ] 7
-- [ ] 9
 - [ ] 12
 - [ ] 14
-- [ ] 16
 - [ ] 23
-- [ ] 24
 - [ ] 26
 - [ ] 29
 - [ ] 34
