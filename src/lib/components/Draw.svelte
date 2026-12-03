@@ -104,7 +104,7 @@
 
 	/* dimensioni fisse: il riquadro non cambia forma qualunque sia il meme */
 	.memecard { width: 100%; border-radius: 18px; background: rgb(10 3 35 / .55); padding: 10px; text-align: center; }
-	.media { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
+	.media { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
 	.fill { position: absolute; inset: 0; display: grid; place-items: center; animation: fadein .45s ease-out; }
 	@keyframes fadein { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 	.fill :is(img, video) { width: 100%; height: 100%; object-fit: contain; display: block; }
