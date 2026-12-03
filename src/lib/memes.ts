@@ -20,12 +20,9 @@ const data: Record<number, [string, string]> = {
     "14 febbraio: San Valentino, single edition.",
     "valentines day single meme",
   ],
-  15: ["15 e 18 quanto fa? 33", "15 e 18 quanto fa 33"],
+  15: ["15 e 18 quanto fa? 33", "calculating math wrong"],
   16: ["Sweet sixteen: la festa più imbarazzante.", "sweet sixteen meme"],
-  17: [
-    "Diciassette: il gatto nero ti ha attraversato la strada.",
-    "black cat crossing meme",
-  ],
+  17: ["Diciassette: il gatto nero ti ha attraversato la strada.", "black cat crossing"],
   18: [
     "18 politico: trenta di questi fanno una laurea.",
     "graduation cap throw",
@@ -53,10 +50,7 @@ const data: Record<number, [string, string]> = {
   30: ["30 e lode! Mamma sarà fiera.", "laurea 30 e lode"],
   31: ["31 ottobre: dolcetto o scherzetto?", "halloween gif"],
   32: ["Trentadue denti, trentadue motivi per sorridere.", "big smile gif"],
-  33: [
-    "33: l'età di Cristo, e tu ancora non hai capito Excel.",
-    "jesus meme funny",
-  ],
+  33: ["33 anni: l'età di Cristo.", "jesus christ"],
   34: ["Trentaquattro: sticazzi.", "sticazzi meme"],
   35: [
     "Trentacinque: click, flash e pellicola sprecata.",
@@ -69,7 +63,7 @@ const data: Record<number, [string, string]> = {
   37: ["37,2: sto morendo. (È solo un raffreddore.)", "man flu dying meme"],
   38: ["38 di febbre: testamento già scritto.", "sick fever meme"],
   39: ["I 39 scalini di Hitchcock.", "39 steps hitchcock"],
-  40: ["Alì Babà e i 40 ladroni: apriti sesamo!", "ali baba open sesame"],
+  40: ["Alì Babà e i 40 ladroni: apriti sesamo!", "aladdin king of thieves"],
   41: ["Quarantuno: Travolta non sa dove sia.", "travolta confused"],
   42: [
     "La risposta alla vita, all'universo e a tutto.",
@@ -152,7 +146,7 @@ export function memeFor(n: number): Meme {
   };
 }
 
-// Numeri fuori dal gioco finché non hanno un meme (vedi MEMES-TODO.md): non vengono estratti.
+// Numeri fuori dal gioco finché non hanno un meme (vedi TODO.md): non vengono estratti.
 export const OFF = new Set([
-  2, 7, 9, 12, 14, 15, 16, 17, 23, 24, 26, 29, 33, 34, 35, 36, 39, 40, 41, 43, 44, 49, 50, 54, 55, 58, 61, 62, 63, 65, 68, 70, 71, 72, 74, 76, 79, 82, 83, 86, 87, 89,
+  2, 7, 9, 12, 14, 16, 23, 24, 26, 29, 34, 35, 36, 39, 41, 43, 44, 49, 50, 54, 55, 58, 61, 62, 63, 65, 68, 70, 71, 72, 74, 76, 79, 82, 83, 86, 87, 89,
 ]);
