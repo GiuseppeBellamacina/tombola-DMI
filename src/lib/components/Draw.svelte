@@ -24,9 +24,11 @@
 			shown = game.remaining[Math.floor(Math.random() * game.remaining.length)];
 			await sleep(d);
 		}
-		game.draw();
+		const n = game.draw();
 		spinning = false;
-		confetti.burst();
+		// i coriandoli partono dalla casella del numero nel tabellone
+		const r = document.querySelector(`[data-n="${n}"]`)?.getBoundingClientRect();
+		r ? confetti.burst((r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight) : confetti.burst();
 		celebrate();
 	}
 

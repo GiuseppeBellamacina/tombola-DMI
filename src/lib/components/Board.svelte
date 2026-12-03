@@ -10,7 +10,7 @@
 			<div class="label">{nums[0]}–{nums[9]}</div>
 			<div class="track">
 				{#each nums as n}
-					<div class="ball" class:hit={game.drawn.includes(n)} class:now={game.current === n} class:off={OFF.has(n)} role="cell" aria-label="{n}{game.drawn.includes(n) ? ' estratto' : ''}">
+					<div class="ball" data-n={n} class:hit={game.drawn.includes(n)} class:now={game.current === n} class:off={OFF.has(n)} role="cell" aria-label="{n}{game.drawn.includes(n) ? ' estratto' : ''}">
 						<span>{OFF.has(n) ? "🎱" : n}</span>
 					</div>
 				{/each}
