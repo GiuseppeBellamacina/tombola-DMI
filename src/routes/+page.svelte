@@ -8,6 +8,22 @@
 
 	onMount(() => game.load());
 
+	// Su schermi larghi rimpicciolisce tutto il contenuto finché sta intero nella finestra: niente scroll.
+	function fit(el: HTMLElement) {
+		const run = () => {
+			el.style.zoom = '1';
+			if (innerWidth < 1000) return; // su telefono si scorre
+			const main = el.parentElement!;
+			const cs = getComputedStyle(main);
+			const room = main.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+			el.style.zoom = String(Math.max(0.4, Math.min(1, room / el.offsetHeight)));
+		};
+		run();
+		addEventListener('resize', run);
+		document.fonts.ready.then(run);
+		return () => removeEventListener('resize', run);
+	}
+
 	const STAR = '50,4 62,37 97,38 69,59 80,93 50,73 20,93 31,59 3,38 38,37';
 	// stelline di contorno a ogni stella grande: [sinistra %, alto %, grandezza px, colore, ritardo s]
 	const minis: [number, number, number, string, number][] = [
@@ -31,6 +47,7 @@
 
 <div class="page">
 <main>
+<div class="fit" {@attach fit}>
 	<div class="hero">
 		<div class="rays" aria-hidden="true"></div>
 		<div class="beam" aria-hidden="true"></div>
@@ -50,6 +67,7 @@
 		<Draw />
 		<Board />
 	</div>
+</div>
 </main>
 </div>
 
@@ -59,6 +77,8 @@
 	/* ritaglia raggiera e fascio: senza, sbordano e fanno scorrere la pagina */
 	.page { position: relative; overflow: clip; }
 	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+	.fit { width: 100%; display: flex; flex-direction: column; align-items: center; }
+	@media (min-width: 1000px) { main { height: 100dvh; min-height: 0; padding-block: 28px; } }
 	.hero { position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 90px); margin-bottom: 34px; }
 
 	/* raggiera e fascio di luce che escono da dietro l'insegna */
