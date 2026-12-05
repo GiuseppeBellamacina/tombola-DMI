@@ -18,12 +18,20 @@ worker, senza server.
   numerazione e le serie e sono ottimizzate anche contro le vecchie, che non
   cambiano. Si scaricano il JSON con tutte le cartelle, il PDF di vecchie +
   nuove e il PDF delle sole nuove.
-- **Partita**: si carica il JSON delle cartelle in gioco e si sceglie quanti
+- **Partita**: si carica il JSON, si indica quali cartelle stanno davvero
+  giocando (tutte, le prime N, oppure un elenco come `1-50, 61-80`) e quanti
   ambi, terni, quaterne, cinquine e tombole assegnare (0 = non in palio).
-  Durante l'estrazione il sito mostra un avviso a ogni vincita e il pannello
-  «🏆» con i premi assegnati. Se più cartelle vincono con lo stesso numero
-  vincono tutte (ex aequo); di default una cartella vince ogni premio una
-  volta sola. Cartelle e premi restano salvati nel browser.
+  Le vincite si cercano solo fra le cartelle in gioco: quelle stampate ma non
+  vendute non vengono segnalate e non tolgono premi. Durante l'estrazione il
+  sito mostra un avviso a ogni vincita e il pannello «🏆» con i premi
+  assegnati. Cartelle, scelta e premi restano salvati nel browser.
+
+  Vincite contemporanee: se più cartelle fanno lo stesso premio con lo stesso
+  numero vincono tutte (ex aequo), anche oltre il massimo; lo stesso numero può
+  dare premi diversi a cartelle diverse (es. terno a una, ambo a un'altra) e
+  l'ultimo numero di una tombola può dare insieme cinquina e tombola. L'avviso
+  le mostra raggruppate per premio; di default una cartella vince ogni premio
+  una volta sola.
 
 Il JSON è lo stesso per sito e script, quindi le cartelle create con lo
 script si possono caricare sul sito ed estendere da lì:
@@ -129,6 +137,6 @@ in ogni serie), ma restano esclusi i casi estremi.
 
 Sul sito: `src/lib/cartelle/` (`generatore.ts`, `impaginazione.ts`,
 `stile.ts`, `pdf.ts` scrittore PDF senza dipendenze, `stampa.ts`,
-`formato.ts` JSON, `vincite.ts` premi, `worker.ts`), pagina
+`formato.ts` JSON, `gioco.ts` cartelle in gioco, `vincite.ts` premi, `worker.ts`), pagina
 `src/routes/cartelle/+page.svelte`, avvisi in `src/lib/components/Premi.svelte`.
 Test: `npm test`.

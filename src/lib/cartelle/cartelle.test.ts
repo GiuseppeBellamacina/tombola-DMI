@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { erroreCartella, generaCartelle, type Cartella } from './generatore.ts';
 import { estendiFile, leggiFile, nuovoFile, scriviFile, type Generazione } from './formato.ts';
 import { calcolaVincite, LIMITI_PREDEFINITI } from './vincite.ts';
+import { intervalli, leggiElenco, scegli } from './gioco.ts';
 import { creaPdf, scegliImpaginazione, STAMPA_PREDEFINITA } from './stampa.ts';
 
 const gen = (seme: number, nuove: Cartella[]): Generazione => ({
@@ -109,6 +110,51 @@ test('premi: una vincita per cartella e tombola', () => {
 	assert.equal(tombola?.cartella, 1);
 	assert.equal(tombola?.estrazione, 15);
 	assert.equal(tombola?.riga, null);
+});
+
+const C = carta(3, [[4, 15, 25, 37, 48], [5, 16, 29, 57, 72], [7, 13, 24, 67, 87]]);
+const premi = (vs: { premio: string; cartella: number; estrazione: number; exAequo: boolean }[]) => vs.map((v) => `${v.premio} ${v.cartella} @${v.estrazione}${v.exAequo ? ' ex aequo' : ''}`);
+
+test('cartelle in gioco: elenco, prime N, intervalli', () => {
+	assert.deepEqual([...leggiElenco('1-3, 5;7  9–10').numeri], [1, 2, 3, 5, 7, 9, 10]);
+	assert.match(leggiElenco('1-a').errore, /non capisco/);
+	assert.match(leggiElenco('5-3').errore, /non valido/);
+	assert.equal(intervalli([7, 1, 2, 3, 5, 8, 2]), '1–3, 5, 7–8');
+
+	const tante = [3, 1, 2, 10, 4].map((n) => ({ ...A, cartella: n }));
+	assert.deepEqual(scegli(tante, { modo: 'prime', quante: 3 }).cartelle.map((c) => c.cartella), [3, 1, 2]);
+	assert.equal(scegli(tante, { modo: 'prime', quante: 9 }).errore, 'nel file ci sono solo 5 cartelle');
+	const s = scegli(tante, { modo: 'elenco', testo: '2-4, 12' });
+	assert.deepEqual(s.cartelle.map((c) => c.cartella), [3, 2, 4]);
+	assert.deepEqual(s.mancanti, [12]);
+	assert.equal(scegli(tante, { modo: 'elenco', testo: 'boh' }).cartelle.length, 5); // testo sbagliato: giocano tutte
+});
+
+test('le cartelle non in gioco non vincono e non tolgono premi', () => {
+	const estratti = [2, 12, 1]; // B farebbe ambo al 2º numero, A al 3º
+	assert.deepEqual(premi(calcolaVincite([A, B], estratti, LIMITI_PREDEFINITI).vincite), ['ambo 2 @2']);
+	const soloA = scegli([A, B], { modo: 'prime', quante: 1 }).cartelle;
+	assert.deepEqual(premi(calcolaVincite(soloA, estratti, LIMITI_PREDEFINITI).vincite), ['ambo 1 @3']);
+	const soloElenco = scegli([A, B, C], { modo: 'elenco', testo: '1, 3' }).cartelle;
+	assert.deepEqual(premi(calcolaVincite(soloElenco, estratti, LIMITI_PREDEFINITI).vincite), ['ambo 1 @3']);
+});
+
+test('vincite contemporanee', () => {
+	// ex aequo con il premio già in parte assegnato: 2 ambi in palio, A fa il primo,
+	// poi il 25 fa ambo a B e C insieme: vincono entrambe (3 ambi in tutto)
+	const r1 = calcolaVincite([A, B, C], [1, 12, 4, 25], { ...LIMITI_PREDEFINITI, ambo: 2 });
+	assert.deepEqual(premi(r1.vincite), ['ambo 1 @2', 'ambo 2 @4 ex aequo', 'ambo 3 @4 ex aequo']);
+	assert.equal(r1.assegnati.ambo, 3);
+
+	// premi diversi con lo stesso numero: il 12 dà terno ad A e ambo a B
+	const r2 = calcolaVincite([A, B], [1, 23, 2, 12], { ...LIMITI_PREDEFINITI, ambo: 2 });
+	assert.deepEqual(premi(r2.vincite), ['ambo 1 @2', 'ambo 2 @4', 'terno 1 @4']);
+
+	// cinquina e tombola con l'ultimo numero della stessa cartella
+	const ordine = [...A.righe[1], ...A.righe[2], ...A.righe[0]].filter(Boolean);
+	const r3 = calcolaVincite([A], ordine, { ...LIMITI_PREDEFINITI, cinquina: 3, unaPerCartella: false });
+	assert.deepEqual(premi(r3.vincite.filter((v) => v.estrazione === 15)), ['cinquina 1 @15', 'tombola 1 @15']);
+	assert.equal(r3.assegnati.cinquina, 3);
 });
 
 test('impaginazione e PDF', async () => {

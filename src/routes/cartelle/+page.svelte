@@ -9,7 +9,8 @@
 	import { semeCasuale } from '#lib/cartelle/rng.ts';
 	import { estendiFile, leggiFile, nuovoFile, scriviFile, type FileCartelle, type Generazione } from '#lib/cartelle/formato.ts';
 	import type { Cartella, Statistiche } from '#lib/cartelle/generatore.ts';
-	import { PREMI, calcolaVincite } from '#lib/cartelle/vincite.ts';
+	import { PREMI } from '#lib/cartelle/vincite.ts';
+	import { intervalli } from '#lib/cartelle/gioco.ts';
 	import CartellaVista from '#lib/components/CartellaVista.svelte';
 
 	const MAX_CARTELLE = 3000;
@@ -208,7 +209,28 @@
 	let confermaRimuovi = $state(false);
 
 	const estratti = $derived(new Set(game.drawn));
-	const stato = $derived(partita.file ? calcolaVincite(partita.file.cartelle, game.drawn, partita.limiti) : null);
+	const stato = $derived(partita.stato);
+	const scelta = $derived(partita.scelta);
+	const inGioco = $derived(new Set(scelta?.cartelle.map((c) => c.cartella)));
+
+	// campi per scegliere le cartelle in gioco (si ricordano anche cambiando modo)
+	let primeN = $state<number | null>(null);
+	let elenco = $state('');
+	// riempie i campi con quanto salvato (solo se diverso: non disturba mentre si scrive)
+	$effect(() => {
+		const g = partita.gioco;
+		if (g.modo === 'prime' && g.quante !== (primeN ?? 0)) primeN = g.quante || null;
+		if (g.modo === 'elenco' && g.testo !== elenco) elenco = g.testo;
+	});
+	function impostaGioco(modo: 'tutte' | 'prime' | 'elenco', cambio = false) {
+		const n = partita.file?.cartelle.length ?? 0;
+		if (cambio && modo === 'prime' && !primeN) primeN = n;
+		if (cambio && modo === 'elenco' && !elenco.trim()) elenco = n ? `1-${n}` : '';
+		if (modo === 'tutte') partita.gioco = { modo };
+		else if (modo === 'prime') partita.gioco = { modo, quante: Number.isFinite(primeN) ? Number(primeN) : 0 };
+		else partita.gioco = { modo, testo: elenco };
+		partita.save();
+	}
 	const intervallo = (f: FileCartelle) => {
 		const nums = f.cartelle.map((c) => c.cartella);
 		return `${Math.min(...nums)}–${Math.max(...nums)}`;
@@ -383,6 +405,30 @@
 		{/if}
 		{#if errorePartita}<p class="err">{errorePartita}</p>{/if}
 
+		{#if partita.file && scelta}
+			{@const g = partita.gioco}
+			<fieldset class="limits">
+				<legend>Cartelle in gioco</legend>
+				<div class="tabs small" role="radiogroup" aria-label="Cartelle in gioco">
+					<label class:on={g.modo === 'tutte'}><input type="radio" name="gioco" checked={g.modo === 'tutte'} onchange={() => impostaGioco('tutte')} /> Tutte ({partita.file.cartelle.length})</label>
+					<label class:on={g.modo === 'prime'}><input type="radio" name="gioco" checked={g.modo === 'prime'} onchange={() => impostaGioco('prime', true)} /> Le prime…</label>
+					<label class:on={g.modo === 'elenco'}><input type="radio" name="gioco" checked={g.modo === 'elenco'} onchange={() => impostaGioco('elenco', true)} /> Solo alcune…</label>
+				</div>
+				{#if g.modo === 'prime'}
+					<label class="field inline"><span>Giocano le prime</span><input type="number" min="1" max={partita.file.cartelle.length} step="1" value={primeN} oninput={(e) => { const v = e.currentTarget.valueAsNumber; primeN = Number.isFinite(v) ? v : null; impostaGioco('prime'); }} /><span>cartelle</span></label>
+				{:else if g.modo === 'elenco'}
+					<label class="field"><span>Numeri delle cartelle in gioco</span><input type="text" value={elenco} oninput={(e) => { elenco = e.currentTarget.value; impostaGioco('elenco'); }} placeholder="es. 1-50, 61-80, 95" /></label>
+				{/if}
+				{#if scelta.errore}
+					<p class="err">{scelta.errore}{g.modo !== 'tutte' && scelta.cartelle === partita.file.cartelle ? ' — per ora giocano tutte' : ''}</p>
+				{:else}
+					<p class="preview">In gioco {scelta.cartelle.length} cartelle su {partita.file.cartelle.length}: n. {intervalli([...inGioco])}</p>
+				{/if}
+				{#if scelta.mancanti.length}<p class="hint">Nel file non ci sono le cartelle {intervalli(scelta.mancanti)}: ignorate.</p>{/if}
+				<small>Le vincite si cercano solo fra queste: le cartelle stampate ma non vendute non vengono segnalate e non tolgono premi.</small>
+			</fieldset>
+		{/if}
+
 		<fieldset class="limits" onchange={() => partita.save()}>
 			<legend>Premi in palio</legend>
 			<div class="premi">
@@ -396,7 +442,7 @@
 
 		{#if stato}
 			<div class="status">
-				<p>Numeri estratti finora: <b>{game.drawn.length}</b>. <a href={resolve('/')}>Vai all'estrazione →</a></p>
+				<p>Numeri estratti finora: <b>{game.drawn.length}</b> · cartelle in gioco: <b>{scelta?.cartelle.length}</b>. <a href={resolve('/')}>Vai all'estrazione →</a></p>
 				<div class="chips">
 					{#each PREMI as p}
 						{#if partita.limiti[p] > 0}
@@ -418,7 +464,10 @@
 			<div class="lookup">
 				<label class="field inline"><span>Controlla una cartella</span><input type="number" min="1" bind:value={cerca} placeholder="n." /></label>
 				{#if trovata}
-					{@const w = stato.vincite.find((v) => v.cartella === trovata.cartella && v.riga !== null)}
+					{@const w = stato.vincite.findLast((v) => v.cartella === trovata.cartella && v.riga !== null)}
+					{#if !inGioco.has(trovata.cartella)}<p class="err">La cartella {trovata.cartella} non è in gioco: le sue vincite non contano.</p>{/if}
+					{@const vintiQui = stato.vincite.filter((v) => v.cartella === trovata.cartella)}
+					{#if vintiQui.length}<p class="ok">Ha vinto: {vintiQui.map((v) => NOMI_PREMI[v.premio]).join(', ')}</p>{/if}
 					<CartellaVista cartella={trovata} {estratti} riga={w?.riga ?? null} />
 				{:else if cerca}
 					<p class="hint">Nessuna cartella con questo numero.</p>
@@ -444,6 +493,8 @@
 	.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 	.tabs label { padding: 8px 16px; border-radius: 999px; border: 2px solid rgb(247 185 40 / .5); cursor: pointer; background: rgb(10 3 35 / .35); }
 	.tabs label.on { background: var(--gold); color: #3a1d00; border-color: var(--gold); }
+	.tabs.small { margin-bottom: 4px; }
+	.tabs.small label { padding: 5px 14px; font-size: .92rem; }
 	.tabs input { position: absolute; opacity: 0; pointer-events: none; }
 	.tabs label:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 

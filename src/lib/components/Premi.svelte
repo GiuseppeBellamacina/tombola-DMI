@@ -5,30 +5,38 @@
 	import { resolve } from '$app/paths';
 	import { game } from '#lib/game.svelte.ts';
 	import { partita } from '#lib/partita.svelte.ts';
-	import { PREMI, calcolaVincite } from '#lib/cartelle/vincite.ts';
+	import { PREMI, type Premio, type Vincita } from '#lib/cartelle/vincite.ts';
+	import { intervalli } from '#lib/cartelle/gioco.ts';
 	import CartellaVista from './CartellaVista.svelte';
 
 	const NOMI: Record<string, string> = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola' };
-	const MAX_CARTELLE_MOSTRATE = 4;
+	const MAX_CARTELLE_MOSTRATE = 6;
 
-	const stato = $derived(partita.file ? calcolaVincite(partita.file.cartelle, game.drawn, partita.limiti) : null);
+	const stato = $derived(partita.stato);
 	const estratti = $derived(new Set(game.drawn));
 	const prossimo = $derived(stato ? PREMI.find((p) => stato.assegnati[p] < partita.limiti[p]) : undefined);
 	const inPalio = $derived(PREMI.filter((p) => partita.limiti[p] > 0));
+	const quanteInGioco = $derived(partita.scelta?.cartelle.length ?? 0);
 
-	// l'avviso compare solo per i numeri estratti adesso, non per la partita ricaricata
+	// L'avviso mostra le vincite dei numeri estratti e non ancora visti: se se ne
+	// estraggono più prima di chiuderlo, si accumulano. La partita ricaricata non lo riapre.
 	let precedente: number | undefined;
-	let avviso = $state<number | null>(null); // estrazione (1 = prima) di cui mostrare le vincite
+	let vistoFino = $state(0); // numero di estrazioni già viste
 	$effect(() => {
 		const n = game.drawn.length;
 		untrack(() => {
-			if (precedente !== undefined && n === precedente + 1) avviso = n;
-			else if (n < (precedente ?? 0)) avviso = null; // nuova partita
+			if (precedente === undefined || n < vistoFino || n > precedente + 1) vistoFino = n; // caricamento o nuova partita
 			precedente = n;
 		});
 	});
-	const vinte = $derived(stato && avviso ? stato.vincite.filter((v) => v.estrazione === avviso) : []);
-	const titolo = $derived([...new Set(vinte.map((v) => NOMI[v.premio].toUpperCase()))].join(' e ') + '!');
+	const vinte = $derived(stato ? stato.vincite.filter((v) => v.estrazione > vistoFino) : []);
+	const gruppi = $derived(
+		PREMI.map((p) => ({ premio: p as Premio, vincite: vinte.filter((v) => v.premio === p) })).filter((g) => g.vincite.length)
+	);
+	const titolo = $derived(gruppi.map((g) => NOMI[g.premio].toUpperCase()).join(' e ') + '!');
+	const numeri = $derived([...new Set(vinte.map((v) => v.numero))]);
+	// cartelle da disegnare (le altre solo per nome, se sono tante)
+	const mostrate = $derived(new Set(vinte.slice(0, MAX_CARTELLE_MOSTRATE)));
 
 	let aperto = $state(false);
 
@@ -36,8 +44,10 @@
 		el.focus();
 	}
 	function chiudi() {
-		avviso = null;
+		vistoFino = game.drawn.length;
 	}
+	const cartellaDi = (v: Vincita) => partita.file?.cartelle.find((x) => x.cartella === v.cartella);
+	const descrivi = (v: Vincita) => `cartella ${v.cartella} · serie ${v.serie}${v.riga !== null ? ` · riga ${v.riga + 1}` : ''}`;
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape') { chiudi(); aperto = false; } }} />
@@ -46,19 +56,26 @@
 	<div class="overlay" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) chiudi(); }}>
 		<div class="popup" role="alertdialog" aria-modal="true" aria-labelledby="vinto-t">
 			<h2 id="vinto-t">{titolo}</h2>
-			<p class="numero">col numero <b>{vinte[0].numero}</b></p>
-			<div class="vincitori">
-				{#each vinte.slice(0, MAX_CARTELLE_MOSTRATE) as v}
-					{@const c = partita.file?.cartelle.find((x) => x.cartella === v.cartella)}
-					<div class="vincitore">
-						<p><b>{NOMI[v.premio]}</b>{v.exAequo ? ' ex aequo' : ''}: cartella <b>{v.cartella}</b> · serie {v.serie}{v.riga !== null ? ` · riga ${v.riga + 1}` : ''}</p>
-						{#if c}<CartellaVista cartella={c} {estratti} riga={v.riga} piccola />{/if}
+			<p class="numero">{numeri.length > 1 ? 'coi numeri' : 'col numero'} {#each numeri as n}<b>{n}</b>{/each}</p>
+			{#each gruppi as g}
+				<div class="gruppo">
+					<h3>{NOMI[g.premio]}{g.vincite.length > 1 ? ` · ${g.vincite.length} cartelle` : ''}{g.vincite.some((v) => v.exAequo) ? ' ex aequo' : ''}</h3>
+					<div class="vincitori">
+						{#each g.vincite as v}
+							{@const c = mostrate.has(v) ? cartellaDi(v) : undefined}
+							{#if c}
+								<div class="vincitore">
+									<p>{descrivi(v)}{numeri.length > 1 ? ` · col ${v.numero}` : ''}</p>
+									<CartellaVista cartella={c} {estratti} riga={v.riga} piccola />
+								</div>
+							{/if}
+						{/each}
 					</div>
-				{/each}
-			</div>
-			{#if vinte.length > MAX_CARTELLE_MOSTRATE}
-				<p>e anche: {vinte.slice(MAX_CARTELLE_MOSTRATE).map((v) => `${NOMI[v.premio]} cartella ${v.cartella}`).join(', ')}</p>
-			{/if}
+					{#if g.vincite.some((v) => !mostrate.has(v))}
+						<p class="altre">anche: cartelle {intervalli(g.vincite.filter((v) => !mostrate.has(v)).map((v) => v.cartella))}</p>
+					{/if}
+				</div>
+			{/each}
 			<button class="ok" onclick={chiudi} {@attach focus}>Avanti</button>
 		</div>
 	</div>
@@ -82,6 +99,7 @@
 				{:else}
 					<p>Ancora nessuna vincita.</p>
 				{/if}
+				<p class="ingioco">{quanteInGioco} cartelle in gioco</p>
 				<a href={resolve('/cartelle')}>Cartelle e premi in palio →</a>
 			</div>
 		{/if}
@@ -104,7 +122,12 @@
 		-webkit-text-stroke: 4px var(--gold); paint-order: stroke fill; text-shadow: 3px 3px 0 #6b0d1f, 0 0 24px rgb(255 220 120 / .6);
 	}
 	.numero { margin: 4px 0 14px; font-size: 1.1rem; }
-	.numero b { display: inline-grid; place-items: center; min-width: 44px; aspect-ratio: 1; margin-left: 4px; border-radius: 50%; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 60%, var(--gold)); box-shadow: 0 0 0 3px #fff; }
+	.numero b { margin-right: 4px; display: inline-grid; place-items: center; min-width: 44px; aspect-ratio: 1; margin-left: 4px; border-radius: 50%; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 60%, var(--gold)); box-shadow: 0 0 0 3px #fff; }
+	.gruppo { margin-top: 10px; }
+	.gruppo + .gruppo { margin-top: 18px; padding-top: 14px; border-top: 2px dashed rgb(255 255 255 / .35); }
+	h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 1.3rem; color: #ffe27a; letter-spacing: .03em; }
+	.altre { margin: 8px 0 0; font-weight: 800; }
+	.ingioco { opacity: .8; font-size: .9rem; }
 	.vincitori { display: grid; gap: 14px; justify-items: center; }
 	.vincitore { display: grid; gap: 6px; justify-items: center; width: 100%; }
 	.vincitore p { margin: 0; }
