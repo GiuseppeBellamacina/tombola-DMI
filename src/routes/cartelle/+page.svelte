@@ -190,7 +190,7 @@
 
 	function usaPerPartita(f: FileCartelle) {
 		partita.carica(f);
-		avviso = `${f.cartelle.length} cartelle pronte per la partita: il sito segnalerà le vincite durante l'estrazione.`;
+		avviso = `✓ ${f.cartelle.length} cartelle caricate per la partita`;
 	}
 
 	const isto = $derived(esito?.statistiche ? Object.entries(esito.statistiche.istogramma).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]) : []);
@@ -245,7 +245,6 @@
 
 <main>
 	<h1>Cartelle</h1>
-	<p class="lead">Crea le cartelle da stampare, aggiungine altre in un secondo momento e caricale per la partita: il sito ti dirà chi ha vinto.</p>
 
 	<!-- ===================== CREAZIONE ===================== -->
 	<section class="panel" aria-labelledby="t-crea">
@@ -259,10 +258,7 @@
 		{#if modo === 'aggiungi'}
 			<div class="box">
 				{#if base}
-					<p><b>{base.titolo}</b>: {base.cartelle.length} cartelle (n. {intervallo(base)}, {numSerie(base)} serie){#if base.seme !== null}, seme {base.seme}{/if}.
-						Le nuove continueranno la numerazione e saranno il più diverse possibile da queste.</p>
-				{:else}
-					<p>Carica il file JSON scaricato quando hai creato le cartelle: le nuove saranno diverse anche da quelle.</p>
+					<p><b>{base.titolo}</b>: {base.cartelle.length} cartelle (n. {intervallo(base)}, {numSerie(base)} serie){#if base.seme !== null}, seme {base.seme}{/if}</p>
 				{/if}
 				<div class="row">
 					<label class="btn file">{base ? 'Cambia file…' : 'Carica JSON…'}<input type="file" accept=".json,application/json" onchange={caricaBase} disabled={occupato} /></label>
@@ -279,15 +275,13 @@
 				<label class="field">
 					<span>{modo === 'aggiungi' ? 'Cartelle da aggiungere' : 'Quante cartelle'}</span>
 					<input type="number" min="1" max={MAX_CARTELLE} step="1" bind:value={quante} disabled={occupato} />
-					<small>Si creano a serie di 6 (una serie contiene tutti i numeri da 1 a 90).</small>
 				</label>
 				<div class="field">
-					<span>Seme (per rigenerare le stesse cartelle)</span>
+					<span>Seme</span>
 					<div class="row tight">
 						<label class="check"><input type="checkbox" bind:checked={semeAuto} disabled={occupato} /> Casuale</label>
 						<input type="number" min="0" max={MAX_SEME} step="1" bind:value={semeScelto} disabled={semeAuto || occupato} placeholder={semeAuto ? 'scelto al momento' : 'es. 2024'} aria-label="Seme" />
 					</div>
-					<small>Viene salvato nel JSON. Con lo stesso seme e gli stessi parametri si ottengono le stesse cartelle.</small>
 				</div>
 				<label class="field">
 					<span>Cura nel mescolare</span>
@@ -351,7 +345,7 @@
 		{#if esito}
 			<div class="result">
 				<h3>{esito.estesa ? `Aggiunte ${esito.nuove.length} cartelle` : `Create ${esito.nuove.length} cartelle`} <small>(n. {esito.nuove[0].cartella}–{esito.nuove[esito.nuove.length - 1].cartella}, seme {esito.seme})</small></h3>
-				{#if esito.estesa}<p>In tutto ora sono {esito.file.cartelle.length} cartelle. Il JSON contiene tutte le cartelle e lo storico dei semi.</p>{/if}
+				{#if esito.estesa}<p>Totale: {esito.file.cartelle.length} cartelle</p>{/if}
 				<div class="row downloads">
 					<a class="btn primary" href={esito.json} download="{esito.nome}.json">⬇ JSON {esito.estesa ? '(tutte)' : ''}</a>
 					<a class="btn primary" href={esito.pdfTutte} download="{esito.nome}.pdf">⬇ PDF {esito.estesa ? 'vecchie + nuove' : ''}</a>
@@ -359,7 +353,6 @@
 					<button class="btn" onclick={() => usaPerPartita(esito!.file)}>🎯 Usa per la partita</button>
 				</div>
 				{#if avviso}<p class="ok">{avviso}</p>{/if}
-				<p class="hint">Conserva il JSON: serve per caricare le cartelle nella partita e per aggiungerne altre in futuro.</p>
 				{#if esito.statistiche && esito.statistiche.coppie}
 					{@const s = esito.statistiche}
 					<details>
@@ -384,7 +377,7 @@
 		{#if partita.file}
 			{@const f = partita.file}
 			<div class="box">
-				<p><b>{f.titolo}</b>: {f.cartelle.length} cartelle in gioco (n. {intervallo(f)}, {numSerie(f)} serie){#if f.seme !== null}, seme {f.seme}{/if}.</p>
+				<p><b>{f.titolo}</b>: {f.cartelle.length} cartelle (n. {intervallo(f)}, {numSerie(f)} serie){#if f.seme !== null}, seme {f.seme}{/if}.</p>
 				<div class="row">
 					<label class="btn file">Sostituisci…<input type="file" accept=".json,application/json" onchange={caricaPartita} /></label>
 					<button class="btn ghost" onclick={() => scaricaJson(f)}>⬇ JSON</button>
@@ -399,7 +392,6 @@
 			</div>
 		{:else}
 			<div class="box">
-				<p>Carica il JSON delle cartelle vendute: durante l'estrazione il sito avviserà quando qualcuno fa ambo, terno, quaterna, cinquina o tombola.</p>
 				<label class="btn primary file">Carica JSON…<input type="file" accept=".json,application/json" onchange={caricaPartita} /></label>
 			</div>
 		{/if}
@@ -425,19 +417,22 @@
 					<p class="preview">In gioco {scelta.cartelle.length} cartelle su {partita.file.cartelle.length}: n. {intervalli([...inGioco])}</p>
 				{/if}
 				{#if scelta.mancanti.length}<p class="hint">Nel file non ci sono le cartelle {intervalli(scelta.mancanti)}: ignorate.</p>{/if}
-				<small>Le vincite si cercano solo fra queste: le cartelle stampate ma non vendute non vengono segnalate e non tolgono premi.</small>
 			</fieldset>
 		{/if}
 
 		<fieldset class="limits" onchange={() => partita.save()}>
-			<legend>Premi in palio</legend>
+			<legend>Premi in palio (0 = nessuno)</legend>
 			<div class="premi">
 				{#each PREMI as p}
 					<label class="field"><span>{NOMI_PREMI[p]}</span><input type="number" min="0" max="99" step="1" bind:value={partita.limiti[p]} /></label>
 				{/each}
 			</div>
-			<label class="check"><input type="checkbox" bind:checked={partita.limiti.unaPerCartella} /> Una cartella può vincere ogni premio una volta sola</label>
-			<small>Quanti premi di ogni tipo assegnare (0 = non in palio). Se più cartelle vincono con lo stesso numero, vincono tutte.</small>
+			<label class="switch">
+				<input type="checkbox" role="switch" bind:checked={partita.limiti.unaPerCartella} />
+				<span class="slider" aria-hidden="true"></span>
+				Stessa vincita una sola volta per cartella
+				<b>{partita.limiti.unaPerCartella ? 'Sì' : 'No'}</b>
+			</label>
 		</fieldset>
 
 		{#if stato}
@@ -483,7 +478,7 @@
 		margin: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.6rem); color: #fff;
 		-webkit-text-stroke: 4px var(--gold); paint-order: stroke fill; text-shadow: 2px 2px 0 #7a0f22, 4px 4px 0 #6b0d1f, 0 0 24px rgb(255 220 120 / .5);
 	}
-	.lead { text-align: center; margin: 8px auto 26px; max-width: 640px; opacity: .9; }
+	h1 { margin-bottom: 26px; }
 	.panel { margin-bottom: 26px; padding: clamp(16px, 3vw, 28px); border-radius: 26px; background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .05)); border: 2px solid rgb(247 185 40 / .6); box-shadow: 0 10px 30px rgb(0 0 0 / .35); backdrop-filter: blur(4px); }
 	h2 { margin: 0 0 14px; font-family: var(--display); font-weight: 400; font-size: 1.7rem; color: var(--gold); letter-spacing: .02em; }
 	h3 { margin: 0 0 6px; font-size: 1.25rem; }
@@ -515,6 +510,14 @@
 	input:disabled, select:disabled { opacity: .55; }
 	.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 	.check input { width: 18px; height: 18px; accent-color: var(--gold); }
+	.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+	.switch input { position: absolute; opacity: 0; pointer-events: none; }
+	.switch .slider { position: relative; flex: none; width: 46px; height: 26px; border-radius: 999px; background: rgb(10 3 35 / .6); border: 2px solid rgb(247 185 40 / .5); transition: background .2s; }
+	.switch .slider::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: translate .2s; }
+	.switch input:checked + .slider { background: var(--gold); border-color: var(--gold); }
+	.switch input:checked + .slider::after { translate: 20px 0; }
+	.switch input:focus-visible + .slider { outline: 3px solid #fff; outline-offset: 2px; }
+	.switch b { min-width: 2ch; color: var(--gold); }
 	.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 	.row.tight input[type='number'] { flex: 1; }
 	.row.two > .field { flex: 1 1 140px; }
