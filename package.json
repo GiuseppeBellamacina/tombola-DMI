@@ -11,7 +11,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"test": "node --test src/lib/pick.test.ts",
+		"test": "node --test src/lib/pick.test.ts src/lib/cartelle/cartelle.test.ts",
 		"cartelle": "python3 cartelle/genera_cartelle.py",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",

@@ -1,12 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { game } from '#lib/game.svelte.ts';
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
 	import Debug from '#lib/components/Debug.svelte';
+	import Premi from '#lib/components/Premi.svelte';
 	import { strip } from '#lib/lights.ts';
-
-	onMount(() => game.load());
 
 	// Su schermi larghi rimpicciolisce tutto il contenuto finché sta intero nella finestra: niente scroll.
 	function fit(el: HTMLElement) {
@@ -71,6 +68,7 @@
 </main>
 </div>
 
+<Premi />
 {#if import.meta.env.DEV}<Debug />{/if}
 
 <style>
@@ -129,5 +127,5 @@
 	.grid { display: grid; gap: 22px; align-items: center; justify-content: center; width: 100%; }
 	@media (min-width: 1000px) { .grid { grid-template-columns: clamp(360px, 30vw, 450px) minmax(0, 1fr); } }
 	@media (prefers-reduced-motion: reduce) { .sign, .bigstar, .mini, .shine, .rays, .beam { animation: none; } .shine { opacity: .8; } }
-	@media (max-width: 700px) { .starwrap { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
+	@media (max-width: 700px) { main { padding-top: 70px; } .starwrap { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
 </style>

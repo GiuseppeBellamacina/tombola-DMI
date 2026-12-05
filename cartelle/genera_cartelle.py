@@ -14,6 +14,7 @@ import json
 import random
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from reportlab.pdfgen import canvas as rl_canvas
@@ -119,11 +120,17 @@ def main(argv=None):
     print(f"PDF salvato in {args.output}")
 
     if args.json:
-        dati = [{"cartella": k + 1, "serie": k // PER_SERIE + 1,
-                 "righe": [[int(v) for v in riga] for riga in g]} for k, g in enumerate(griglie)]
-        Path(args.json).write_text(json.dumps({"seme": seed, "cartelle": dati}, indent=1))
-        print(f"Numeri salvati in {args.json}")
-
+        gen = {"seme": seed, "da": 1, "a": args.numero, "cartelle": args.numero,
+               "intensita": args.intensita, "data": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+               "origine": "python"}
+        testa = {"formato": "tombola-dmi-cartelle", "versione": 2, "titolo": args.titolo,
+                 "seme": seed, "generazioni": [gen]}
+        righe = [json.dumps({"cartella": k + 1, "serie": k // PER_SERIE + 1,
+                             "righe": [[int(v) for v in riga] for riga in g]}, separators=(",", ":"))
+                 for k, g in enumerate(griglie)]
+        testo = json.dumps(testa, indent=2)[:-2] + ',\n  "cartelle": [\n  ' + ",\n  ".join(righe) + "\n  ]\n}\n"
+        Path(args.json).write_text(testo)
+        print(f"Numeri salvati in {args.json} (formato letto anche dal sito, scheda Cartelle)")
 
 if __name__ == "__main__":
     main()

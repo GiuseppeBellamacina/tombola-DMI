@@ -4,7 +4,53 @@ Script per creare le cartelle da stampare, nello stesso stile del PDF
 `cartelle_tombola_DMI_super.pdf` (testata con lampadine, titolo dorato,
 caselle sfumate, stelle nelle caselle vuote, colori a rotazione).
 
-## Uso
+## Dal sito: tab «Cartelle»
+
+Lo stesso generatore (riscritto in TypeScript in `src/lib/cartelle/`) è sul
+sito, nella tab **Cartelle** (`/cartelle`); gira tutto nel browser, in un web
+worker, senza server.
+
+- **Crea cartelle**: numero di cartelle, seme casuale o scelto a mano, cura
+  nel mescolare, titolo e parametri di stampa (formato, cartelle per pagina o
+  larghezza, margine, spazio). Si scaricano il PDF e il JSON.
+- **Aggiungi a cartelle già create**: si carica il JSON (o si usano le
+  cartelle della partita) e si creano altre cartelle che continuano la
+  numerazione e le serie e sono ottimizzate anche contro le vecchie, che non
+  cambiano. Si scaricano il JSON con tutte le cartelle, il PDF di vecchie +
+  nuove e il PDF delle sole nuove.
+- **Partita**: si carica il JSON delle cartelle in gioco e si sceglie quanti
+  ambi, terni, quaterne, cinquine e tombole assegnare (0 = non in palio).
+  Durante l'estrazione il sito mostra un avviso a ogni vincita e il pannello
+  «🏆» con i premi assegnati. Se più cartelle vincono con lo stesso numero
+  vincono tutte (ex aequo); di default una cartella vince ogni premio una
+  volta sola. Cartelle e premi restano salvati nel browser.
+
+Il JSON è lo stesso per sito e script, quindi le cartelle create con lo
+script si possono caricare sul sito ed estendere da lì:
+
+```json
+{
+  "formato": "tombola-dmi-cartelle",
+  "versione": 2,
+  "titolo": "TOMBOLA DMI",
+  "seme": 42,
+  "generazioni": [
+    { "seme": 42, "da": 1, "a": 120, "cartelle": 120, "intensita": 1, "data": "2026-12-05T10:00:00Z", "origine": "python" },
+    { "seme": 7, "da": 121, "a": 150, "cartelle": 30, "intensita": 1, "data": "2026-12-06T18:00:00Z", "origine": "web" }
+  ],
+  "cartelle": [
+    { "cartella": 1, "serie": 1, "righe": [[0, 12, 0, 34, ...], [...], [...]] }
+  ]
+}
+```
+
+`seme` è quello della prima generazione; ogni aggiunta registra il suo in
+`generazioni`. Con lo stesso seme, gli stessi parametri e le stesse cartelle
+di partenza si ottengono di nuovo le stesse cartelle (sito e script usano
+generatori casuali diversi, quindi lo stesso seme dà cartelle diverse fra
+sito e script).
+
+## Script Python
 
 ```sh
 pip install -r cartelle/requirements.txt      # reportlab e numpy
@@ -24,7 +70,7 @@ Opzioni utili:
 | `--formato A4\|A3\|A5\|LETTER`, `--margine MM`, `--spazio MM` | pagina |
 | `--seed N` | rigenera esattamente le stesse cartelle |
 | `--intensita X` | più (o meno) lavoro per renderle diverse fra loro |
-| `--json file.json` | salva anche i numeri di ogni cartella (utile per controllare le vincite) |
+| `--json file.json` | salva anche il JSON delle cartelle (da caricare sul sito per la partita) |
 | `--titolo "..."` | scritta sulle cartelle |
 
 ## Impaginazione
@@ -80,3 +126,9 @@ in ogni serie), ma restano esclusi i casi estremi.
 - `impaginazione.py` – quante cartelle per pagina e dove
 - `stile.py` – disegno di cartella e sfondo con le misure dell'originale
 - `test_cartelle.py` – test (`python3 -m unittest discover cartelle`)
+
+Sul sito: `src/lib/cartelle/` (`generatore.ts`, `impaginazione.ts`,
+`stile.ts`, `pdf.ts` scrittore PDF senza dipendenze, `stampa.ts`,
+`formato.ts` JSON, `vincite.ts` premi, `worker.ts`), pagina
+`src/routes/cartelle/+page.svelte`, avvisi in `src/lib/components/Premi.svelte`.
+Test: `npm test`.
