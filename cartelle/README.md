@@ -26,6 +26,12 @@ worker, senza server.
   sito mostra un avviso a ogni vincita e il pannello «🏆» con i premi
   assegnati. Cartelle, scelta e premi restano salvati nel browser.
 
+  Ambo, terno, quaterna e cinquina si fanno solo con numeri estratti
+  consecutivi nella stessa riga, non separati da numeri non ancora estratti
+  (le caselle vuote non contano): in `3 12 23 · · 50 · · 80` con 3 e 50
+  estratti non c'è ambo, con 50 e 80 sì. Se un numero unisce due sequenze
+  (es. da 2 a 4 numeri) scattano tutti i premi attraversati ancora in palio.
+
   Vincite contemporanee: se più cartelle fanno lo stesso premio con lo stesso
   numero vincono tutte (ex aequo), anche oltre il massimo; lo stesso numero può
   dare premi diversi a cartelle diverse (es. terno a una, ambo a un'altra) e

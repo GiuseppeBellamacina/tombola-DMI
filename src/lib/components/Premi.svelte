@@ -66,7 +66,7 @@
 							{#if c}
 								<div class="vincitore">
 									<p>{descrivi(v)}{numeri.length > 1 ? ` · col ${v.numero}` : ''}</p>
-									<CartellaVista cartella={c} {estratti} riga={v.riga} piccola />
+									<CartellaVista cartella={c} {estratti} vincenti={v.premio === 'tombola' ? [] : v.numeri} piccola />
 								</div>
 							{/if}
 						{/each}

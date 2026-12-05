@@ -459,11 +459,10 @@
 			<div class="lookup">
 				<label class="field inline"><span>Controlla una cartella</span><input type="number" min="1" bind:value={cerca} placeholder="n." /></label>
 				{#if trovata}
-					{@const w = stato.vincite.findLast((v) => v.cartella === trovata.cartella && v.riga !== null)}
 					{#if !inGioco.has(trovata.cartella)}<p class="err">La cartella {trovata.cartella} non è in gioco: le sue vincite non contano.</p>{/if}
 					{@const vintiQui = stato.vincite.filter((v) => v.cartella === trovata.cartella)}
 					{#if vintiQui.length}<p class="ok">Ha vinto: {vintiQui.map((v) => NOMI_PREMI[v.premio]).join(', ')}</p>{/if}
-					<CartellaVista cartella={trovata} {estratti} riga={w?.riga ?? null} />
+					<CartellaVista cartella={trovata} {estratti} vincenti={vintiQui.filter((v) => v.riga !== null).flatMap((v) => v.numeri)} />
 				{:else if cerca}
 					<p class="hint">Nessuna cartella con questo numero.</p>
 				{/if}

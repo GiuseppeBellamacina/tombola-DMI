@@ -2,12 +2,14 @@
  * Vincite di una partita, ricalcolate da zero a partire dall'ordine di estrazione
  * (così non serve salvare nulla oltre ai numeri estratti).
  *
- * Regole: ambo, terno, quaterna e cinquina si fanno su una riga (2, 3, 4, 5 numeri
- * estratti nella stessa riga); la tombola con tutti i 15 numeri. Un premio scatta
- * quando una riga raggiunge esattamente quel numero di estratti, finché non sono
- * stati assegnati tutti i premi di quel tipo (il massimo lo sceglie l'utente; 0 =
- * premio non in palio). Se più cartelle lo fanno con lo stesso numero vincono tutte
- * (ex aequo), anche oltre il massimo.
+ * Regole: ambo, terno, quaterna e cinquina si fanno con 2, 3, 4, 5 numeri estratti
+ * CONSECUTIVI nella stessa riga, cioè non separati da numeri non ancora estratti (le
+ * caselle vuote non contano). La tombola con tutti i 15 numeri. Un premio scatta
+ * quando la sequenza più lunga di una riga arriva a quella lunghezza; se un numero
+ * unisce due sequenze (es. da 2 a 4) scattano tutti i premi attraversati ancora in
+ * palio (terno e quaterna). Ogni premio si assegna finché non si arriva al massimo
+ * scelto dall'utente (0 = premio non in palio); se più cartelle lo fanno con lo stesso
+ * numero vincono tutte (ex aequo), anche oltre il massimo.
  */
 import type { Cartella } from './generatore.ts';
 
@@ -23,7 +25,7 @@ export interface Vincita {
 	cartella: number;
 	serie: number;
 	riga: number | null; // 0-2, null per la tombola
-	numeri: number[]; // numeri della riga (o della cartella) estratti
+	numeri: number[]; // numeri estratti consecutivi che fanno il premio (tutti i 15 per la tombola)
 	estrazione: number; // 1 = primo numero estratto
 	numero: number; // numero che ha fatto scattare la vincita
 	exAequo: boolean;
@@ -36,12 +38,21 @@ export interface StatoPremi {
 
 const PER_RIGA: Record<number, Premio> = { 2: 'ambo', 3: 'terno', 4: 'quaterna', 5: 'cinquina' };
 
+/** Sequenza di numeri estratti consecutivi che contiene la posizione `pos`. */
+function sequenza(numeri: number[], presi: Uint8Array, pos: number): number[] {
+	let a = pos, b = pos;
+	while (a > 0 && presi[a - 1]) a--;
+	while (b < numeri.length - 1 && presi[b + 1]) b++;
+	return numeri.slice(a, b + 1);
+}
+
 export function calcolaVincite(cartelle: Cartella[], estratti: number[], limiti: Limiti): StatoPremi {
-	const dove = new Map<number, [number, number][]>(); // numero -> [cartella (indice), riga]
-	cartelle.forEach((c, i) => c.righe.forEach((r, ri) => r.forEach((n) => {
-		if (n) dove.set(n, [...(dove.get(n) ?? []), [i, ri]]);
-	})));
-	const perRiga = cartelle.map(() => [0, 0, 0]);
+	// per ogni riga i suoi numeri in ordine (senza caselle vuote) e quali sono stati estratti
+	const righe = cartelle.map((c) => c.righe.map((r) => r.filter((n) => n)));
+	const presi = righe.map((rr) => rr.map((r) => new Uint8Array(r.length)));
+	const migliore = cartelle.map(() => [0, 0, 0]); // sequenza più lunga di ogni riga
+	const dove = new Map<number, [number, number, number][]>(); // numero -> [cartella (indice), riga, posizione]
+	righe.forEach((rr, i) => rr.forEach((r, ri) => r.forEach((n, k) => dove.set(n, [...(dove.get(n) ?? []), [i, ri, k]]))));
 	const totale = cartelle.map(() => 0);
 	const assegnati = Object.fromEntries(PREMI.map((p) => [p, 0])) as Record<Premio, number>;
 	const giaVinto = new Set<string>(); // `${premio}:${indice cartella}`
@@ -50,30 +61,34 @@ export function calcolaVincite(cartelle: Cartella[], estratti: number[], limiti:
 
 	estratti.forEach((numero, k) => {
 		visti.add(numero);
-		const candidati = new Map<Premio, { i: number; riga: number | null }[]>();
-		const aggiungi = (p: Premio, i: number, riga: number | null) => candidati.set(p, [...(candidati.get(p) ?? []), { i, riga }]);
-		for (const [i, r] of dove.get(numero) ?? []) {
-			const v = ++perRiga[i][r];
-			if (PER_RIGA[v]) aggiungi(PER_RIGA[v], i, r);
-			if (++totale[i] === 15) aggiungi('tombola', i, null);
+		const candidati = new Map<Premio, { i: number; riga: number | null; numeri: number[] }[]>();
+		const aggiungi = (p: Premio, i: number, riga: number | null, numeri: number[]) =>
+			candidati.set(p, [...(candidati.get(p) ?? []), { i, riga, numeri }]);
+		for (const [i, r, pos] of dove.get(numero) ?? []) {
+			presi[i][r][pos] = 1;
+			const seq = sequenza(righe[i][r], presi[i][r], pos);
+			const prima = migliore[i][r];
+			if (seq.length > prima) {
+				migliore[i][r] = seq.length;
+				for (let lung = Math.max(2, prima + 1); lung <= seq.length; lung++) aggiungi(PER_RIGA[lung], i, r, seq);
+			}
+			if (++totale[i] === 15) aggiungi('tombola', i, null, righe[i].flat());
 		}
 		for (const premio of PREMI) {
 			const lista = candidati.get(premio);
 			if (!lista || assegnati[premio] >= limiti[premio]) continue;
-			const vincitori: { i: number; riga: number | null }[] = [];
+			const vincitori: typeof lista = [];
 			for (const c of lista) {
-				const chiave = `${premio}:${c.i}`;
-				if (limiti.unaPerCartella && giaVinto.has(chiave)) continue;
-				if (vincitori.some((v) => v.i === c.i)) continue; // due righe della stessa cartella insieme: un premio
+				if (limiti.unaPerCartella && giaVinto.has(`${premio}:${c.i}`)) continue;
+				if (vincitori.some((v) => v.i === c.i)) continue;
 				vincitori.push(c);
 			}
 			for (const c of vincitori) {
 				giaVinto.add(`${premio}:${c.i}`);
 				const card = cartelle[c.i];
-				const celle = c.riga === null ? card.righe.flat() : card.righe[c.riga];
 				vincite.push({
 					premio, cartella: card.cartella, serie: card.serie, riga: c.riga,
-					numeri: celle.filter((n) => n && visti.has(n)), estrazione: k + 1, numero, exAequo: vincitori.length > 1
+					numeri: c.numeri, estrazione: k + 1, numero, exAequo: vincitori.length > 1
 				});
 			}
 			assegnati[premio] += vincitori.length;
