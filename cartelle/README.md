@@ -33,11 +33,14 @@ worker, senza server.
   (es. da 2 a 4 numeri) si concorre solo al premio più alto ancora
   disponibile fra quelli raggiunti (la quaterna, o il terno se la quaterna è
   già stata assegnata); i premi saltati restano vincibili dopo con un'altra riga.
+  La tombola la vince solo la cartella completa, e il numero che la completa
+  dà solo la tombola anche se chiude una riga (la cinquina resta in palio);
+  se la tombola è già assegnata vale invece il premio di riga.
 
   Vincite contemporanee: se più cartelle fanno lo stesso premio con lo stesso
   numero vincono tutte (ex aequo), anche oltre il massimo; lo stesso numero può
-  dare premi diversi a cartelle diverse (es. terno a una, ambo a un'altra) e
-  l'ultimo numero di una tombola può dare insieme cinquina e tombola. L'avviso
+  dare premi diversi a cartelle diverse (es. terno a una, ambo a un'altra).
+  L'avviso
   le mostra raggruppate per premio; di default una cartella vince ogni premio
   una volta sola.
 
