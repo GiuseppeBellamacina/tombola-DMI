@@ -146,9 +146,9 @@ test('vincite contemporanee', () => {
 	assert.deepEqual(premi(r1.vincite), ['ambo 1 @2', 'ambo 2 @4 ex aequo', 'ambo 3 @4 ex aequo']);
 	assert.equal(r1.assegnati.ambo, 3);
 
-	// premi diversi con lo stesso numero: il 12 dà terno ad A (1 12 23) e ambo a B (2 12)
+	// premi diversi con lo stesso numero: il 12 dà terno ad A (1 12 23, salta l'ambo) e ambo a B (2 12)
 	const r2 = calcolaVincite([A, B], [1, 23, 2, 12], { ...LIMITI_PREDEFINITI, ambo: 2 });
-	assert.deepEqual(premi(r2.vincite.filter((v) => v.premio !== 'ambo' || v.cartella === 2)), ['ambo 2 @4 ex aequo', 'terno 1 @4']);
+	assert.deepEqual(premi(r2.vincite), ['ambo 2 @4', 'terno 1 @4']);
 
 	// cinquina e tombola con l'ultimo numero della stessa cartella
 	const ordine = [...A.righe[1], ...A.righe[2], ...A.righe[0]].filter(Boolean);
@@ -164,11 +164,15 @@ test('ambo, terno, ... solo con numeri estratti consecutivi nella riga', () => {
 	const r = calcolaVincite([D], [3, 50, 80], LIMITI_PREDEFINITI).vincite; // le caselle vuote non separano
 	assert.deepEqual(r.map((v) => [v.premio, v.numeri, v.estrazione]), [['ambo', [50, 80], 3]]);
 
-	// un numero che unisce due sequenze fa scattare tutti i premi attraversati
-	const salto = calcolaVincite([D], [3, 12, 50, 80, 23], LIMITI_PREDEFINITI).vincite;
+	// un numero che unisce due sequenze dà solo il premio più alto (qui la cinquina);
+	// terno e quaterna saltati si possono vincere dopo con un'altra riga
+	const salto = calcolaVincite([D], [3, 12, 50, 80, 23, 37, 46, 69, 74], LIMITI_PREDEFINITI).vincite;
 	assert.deepEqual(salto.map((v) => `${v.premio} @${v.estrazione} ${v.numeri.join(' ')}`), [
-		'ambo @2 3 12', 'terno @5 3 12 23 50 80', 'quaterna @5 3 12 23 50 80', 'cinquina @5 3 12 23 50 80'
+		'ambo @2 3 12', 'cinquina @5 3 12 23 50 80', 'terno @8 37 46 69', 'quaterna @9 37 46 69 74'
 	]);
+	// da 1 a 3 numeri: solo terno, l'ambo resta in palio per gli altri
+	const daUno = calcolaVincite([D, A], [3, 23, 12, 1], LIMITI_PREDEFINITI).vincite;
+	assert.deepEqual(premi(daUno), ['ambo 1 @3', 'terno 24 @3']); // la 24 salta l'ambo, che va ad A
 	// ... se ancora in palio
 	const giaDati = calcolaVincite([D, A], [1, 12, 23, 34, 3, 50, 80], LIMITI_PREDEFINITI).vincite;
 	assert.deepEqual(premi(giaDati), ['ambo 1 @2', 'terno 1 @3', 'quaterna 1 @4', 'cinquina 24 @7']);
