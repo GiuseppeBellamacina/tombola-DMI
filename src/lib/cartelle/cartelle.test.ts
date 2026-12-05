@@ -150,11 +150,21 @@ test('vincite contemporanee', () => {
 	const r2 = calcolaVincite([A, B], [1, 23, 2, 12], { ...LIMITI_PREDEFINITI, ambo: 2 });
 	assert.deepEqual(premi(r2.vincite), ['ambo 2 @4', 'terno 1 @4']);
 
-	// cinquina e tombola con l'ultimo numero della stessa cartella
+	// l'ultimo numero chiude una riga e completa la cartella: solo tombola, la cinquina resta in palio
 	const ordine = [...A.righe[1], ...A.righe[2], ...A.righe[0]].filter(Boolean);
 	const r3 = calcolaVincite([A], ordine, { ...LIMITI_PREDEFINITI, cinquina: 3, unaPerCartella: false });
-	assert.deepEqual(premi(r3.vincite.filter((v) => v.estrazione === 15)), ['cinquina 1 @15', 'tombola 1 @15']);
-	assert.equal(r3.assegnati.cinquina, 3);
+	assert.deepEqual(premi(r3.vincite.filter((v) => v.estrazione === 15)), ['tombola 1 @15']);
+	assert.equal(r3.assegnati.cinquina, 2);
+
+	// a 14 numeri niente tombola
+	assert.equal(calcolaVincite([A], ordine.slice(0, 14), LIMITI_PREDEFINITI).vincite.filter((v) => v.premio === 'tombola').length, 0);
+
+	// tombola già assegnata: chi completa la cartella prende il premio di riga più alto disponibile
+	const estratti4 = [...new Set([...B.righe.flat().filter(Boolean), ...ordine])]; // prima B completa, poi A
+	const r4 = calcolaVincite([A, B], estratti4, { ...LIMITI_PREDEFINITI, cinquina: 9, unaPerCartella: false });
+	const ultimo = r4.vincite.filter((v) => v.estrazione === estratti4.length);
+	assert.deepEqual(premi(ultimo), [`cinquina 1 @${estratti4.length}`]);
+	assert.equal(r4.assegnati.tombola, 1);
 });
 
 test('ambo, terno, ... solo con numeri estratti consecutivi nella riga', () => {

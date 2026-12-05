@@ -4,7 +4,9 @@
  *
  * Regole: ambo, terno, quaterna e cinquina si fanno con 2, 3, 4, 5 numeri estratti
  * CONSECUTIVI nella stessa riga, cioè non separati da numeri non ancora estratti (le
- * caselle vuote non contano). La tombola con tutti i 15 numeri. Un premio scatta
+ * caselle vuote non contano). La tombola con tutti i 15 numeri: il numero che
+ * completa la cartella dà solo la tombola, anche se chiude una riga (se la tombola
+ * è già assegnata vale invece il premio di riga). Un premio scatta
  * quando la sequenza più lunga di una riga arriva a quella lunghezza; se un numero
  * unisce due sequenze (es. da 2 a 4) si concorre solo al premio più alto ancora
  * disponibile fra quelli raggiunti (la quaterna, o il terno se la quaterna è già
@@ -69,8 +71,13 @@ export function calcolaVincite(cartelle: Cartella[], estratti: number[], limiti:
 			presi[i][r][pos] = 1;
 			const seq = sequenza(righe[i][r], presi[i][r], pos);
 			const prima = migliore[i][r];
+			migliore[i][r] = Math.max(prima, seq.length);
+			// cartella completa: solo la tombola (se ancora in palio), non anche il premio di riga
+			if (++totale[i] === 15 && assegnati.tombola < limiti.tombola) {
+				aggiungi('tombola', i, null, righe[i].flat());
+				continue;
+			}
 			if (seq.length > prima) {
-				migliore[i][r] = seq.length;
 				// solo il premio più alto raggiunto ancora disponibile per questa cartella
 				for (let lung = seq.length; lung > Math.max(1, prima); lung--) {
 					const p = PER_RIGA[lung];
@@ -80,7 +87,6 @@ export function calcolaVincite(cartelle: Cartella[], estratti: number[], limiti:
 					}
 				}
 			}
-			if (++totale[i] === 15) aggiungi('tombola', i, null, righe[i].flat());
 		}
 		for (const premio of PREMI) {
 			const lista = candidati.get(premio);
