@@ -173,6 +173,17 @@ test('ambo, terno, ... solo con numeri estratti consecutivi nella riga', () => {
 	// da 1 a 3 numeri: solo terno, l'ambo resta in palio per gli altri
 	const daUno = calcolaVincite([D, A], [3, 23, 12, 1], LIMITI_PREDEFINITI).vincite;
 	assert.deepEqual(premi(daUno), ['ambo 1 @3', 'terno 24 @3']); // la 24 salta l'ambo, che va ad A
+
+	// se il premio più alto raggiunto è già assegnato vince il più alto ancora disponibile:
+	// F fa ambo, terno e quaterna; poi la riga di E passa da 2 a 4 (3 12 _ 50 -> 3 12 23 50):
+	// la quaterna non c'è più e prende il terno
+	const E = carta(24, [[3, 12, 23, 50, 81], [37, 46, 69, 74, 82], [15, 29, 56, 77, 83]]);
+	const F = carta(5, [[2, 13, 24, 35, 46], [4, 14, 25, 36, 47], [5, 16, 26, 38, 48]]);
+	const ripiego = calcolaVincite([E, F], [2, 13, 24, 35, 3, 12, 50, 23], { ...LIMITI_PREDEFINITI, ambo: 2, terno: 2 }).vincite;
+	assert.deepEqual(premi(ripiego), ['ambo 5 @2', 'terno 5 @3', 'quaterna 5 @4', 'ambo 24 @6', 'terno 24 @8']);
+	// senza premi disponibili fra quelli raggiunti non vince niente
+	const niente = calcolaVincite([E, F], [2, 13, 24, 35, 3, 12, 50, 23], { ...LIMITI_PREDEFINITI, ambo: 2 }).vincite;
+	assert.deepEqual(premi(niente), ['ambo 5 @2', 'terno 5 @3', 'quaterna 5 @4', 'ambo 24 @6']);
 	// ... se ancora in palio
 	const giaDati = calcolaVincite([D, A], [1, 12, 23, 34, 3, 50, 80], LIMITI_PREDEFINITI).vincite;
 	assert.deepEqual(premi(giaDati), ['ambo 1 @2', 'terno 1 @3', 'quaterna 1 @4', 'cinquina 24 @7']);

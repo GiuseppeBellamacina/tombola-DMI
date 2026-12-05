@@ -6,8 +6,9 @@
  * CONSECUTIVI nella stessa riga, cioè non separati da numeri non ancora estratti (le
  * caselle vuote non contano). La tombola con tutti i 15 numeri. Un premio scatta
  * quando la sequenza più lunga di una riga arriva a quella lunghezza; se un numero
- * unisce due sequenze (es. da 2 a 4) si concorre solo al premio più alto (la
- * quaterna), ma i premi saltati si possono vincere dopo con un'altra riga. Ogni premio si assegna finché non si arriva al massimo
+ * unisce due sequenze (es. da 2 a 4) si concorre solo al premio più alto ancora
+ * disponibile fra quelli raggiunti (la quaterna, o il terno se la quaterna è già
+ * stata assegnata); i premi saltati si possono vincere dopo con un'altra riga. Ogni premio si assegna finché non si arriva al massimo
  * scelto dall'utente (0 = premio non in palio); se più cartelle lo fanno con lo stesso
  * numero vincono tutte (ex aequo), anche oltre il massimo.
  */
@@ -70,7 +71,14 @@ export function calcolaVincite(cartelle: Cartella[], estratti: number[], limiti:
 			const prima = migliore[i][r];
 			if (seq.length > prima) {
 				migliore[i][r] = seq.length;
-				if (seq.length >= 2) aggiungi(PER_RIGA[seq.length], i, r, seq); // solo il premio più alto raggiunto
+				// solo il premio più alto raggiunto ancora disponibile per questa cartella
+				for (let lung = seq.length; lung > Math.max(1, prima); lung--) {
+					const p = PER_RIGA[lung];
+					if (assegnati[p] < limiti[p] && !(limiti.unaPerCartella && giaVinto.has(`${p}:${i}`))) {
+						aggiungi(p, i, r, seq);
+						break;
+					}
+				}
 			}
 			if (++totale[i] === 15) aggiungi('tombola', i, null, righe[i].flat());
 		}
