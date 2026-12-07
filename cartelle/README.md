@@ -44,6 +44,14 @@ worker, senza server.
   le mostra raggruppate per premio; di default una cartella vince ogni premio
   una volta sola.
 
+  Annuncio: per evitare spoiler la vincita non compare subito dopo
+  l'estrazione, ma quando si preme ESTRAI per il numero successivo: prima si
+  vede l'avviso e solo dopo «Avanti» esce il nuovo numero. Il pannello «🏆»
+  mostra solo i premi già annunciati e ha «Controlla ora» per vedere subito le
+  vincite in sospeso (a fine partita l'avviso compare da solo). La scheda
+  Cartelle mostra invece sempre lo stato reale. Se si ricarica la pagina, una
+  vincita non ancora annunciata resta in attesa del prossimo ESTRAI.
+
 Il JSON è lo stesso per sito e script, quindi le cartelle create con lo
 script si possono caricare sul sito ed estendere da lì:
 

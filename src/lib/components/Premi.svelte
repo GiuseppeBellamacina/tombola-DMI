@@ -12,24 +12,24 @@
 	const NOMI: Record<string, string> = { ambo: 'Ambo', terno: 'Terno', quaterna: 'Quaterna', cinquina: 'Cinquina', tombola: 'Tombola' };
 	const MAX_CARTELLE_MOSTRATE = 6;
 
-	const stato = $derived(partita.stato);
+	// il pannello mostra solo i premi già annunciati: quelli appena usciti restano nascosti fino a ESTRAI
+	const stato = $derived(partita.statoVisto);
 	const estratti = $derived(new Set(game.drawn));
 	const prossimo = $derived(stato ? PREMI.find((p) => stato.assegnati[p] < partita.limiti[p]) : undefined);
 	const inPalio = $derived(PREMI.filter((p) => partita.limiti[p] > 0));
 	const quanteInGioco = $derived(partita.scelta?.cartelle.length ?? 0);
 
-	// L'avviso mostra le vincite dei numeri estratti e non ancora visti: se se ne
-	// estraggono più prima di chiuderlo, si accumulano. La partita ricaricata non lo riapre.
-	let precedente: number | undefined;
-	let vistoFino = $state(0); // numero di estrazioni già viste
+	// Nuova partita (o dati salvati vecchi): non si può aver annunciato più estrazioni di quelle fatte.
 	$effect(() => {
-		const n = game.drawn.length;
-		untrack(() => {
-			if (precedente === undefined || n < vistoFino || n > precedente + 1) vistoFino = n; // caricamento o nuova partita
-			precedente = n;
-		});
+		if (game.drawn.length < partita.visto) untrack(() => { partita.visto = game.drawn.length; partita.save(); });
 	});
-	const vinte = $derived(stato ? stato.vincite.filter((v) => v.estrazione > vistoFino) : []);
+	// Partita finita (tutti i numeri usciti): non c'è un'estrazione dopo, si annuncia subito.
+	$effect(() => {
+		if (game.done && partita.inAttesa.length) untrack(() => (partita.mostra = true));
+	});
+
+	// L'avviso compare solo quando lo apre il tasto ESTRAI (o «Controlla ora» nel pannello)
+	const vinte = $derived(partita.mostra ? partita.inAttesa : []);
 	const gruppi = $derived(
 		PREMI.map((p) => ({ premio: p as Premio, vincite: vinte.filter((v) => v.premio === p) })).filter((g) => g.vincite.length)
 	);
@@ -44,13 +44,22 @@
 		el.focus();
 	}
 	function chiudi() {
-		vistoFino = game.drawn.length;
+		partita.chiudiAvviso();
 	}
+	function controlla() {
+		if (partita.inAttesa.length) partita.mostra = true;
+		else nessuna = true;
+	}
+	let nessuna = $state(false);
+	$effect(() => {
+		game.drawn.length;
+		nessuna = false;
+	});
 	const cartellaDi = (v: Vincita) => partita.file?.cartelle.find((x) => x.cartella === v.cartella);
 	const descrivi = (v: Vincita) => `cartella ${v.cartella} · serie ${v.serie}${v.riga !== null ? ` · riga ${v.riga + 1}` : ''}`;
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') { chiudi(); aperto = false; } }} />
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') { if (partita.mostra) chiudi(); aperto = false; } }} />
 
 {#if vinte.length}
 	<div class="overlay" role="presentation" onclick={(e) => { if (e.target === e.currentTarget) chiudi(); }}>
@@ -99,7 +108,7 @@
 				{:else}
 					<p>Ancora nessuna vincita.</p>
 				{/if}
-				<p class="ingioco">{quanteInGioco} cartelle in gioco</p>
+				<p class="ingioco">{quanteInGioco} cartelle in gioco · <button class="controlla" onclick={controlla}>Controlla ora</button>{#if nessuna} · nessuna nuova vincita{/if}</p>
 				<a href={resolve('/cartelle')}>Cartelle e premi in palio →</a>
 			</div>
 		{/if}
@@ -110,12 +119,12 @@
 {/if}
 
 <style>
-	.overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(10 3 35 / .6); backdrop-filter: blur(3px); animation: fade .3s ease-out .5s both; }
+	.overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(10 3 35 / .6); backdrop-filter: blur(3px); animation: fade .25s ease-out both; }
 	.popup {
 		width: min(640px, 100%); max-height: calc(100dvh - 40px); overflow: auto; text-align: center; padding: 22px clamp(16px, 4vw, 30px) 24px; border-radius: 26px;
 		background: linear-gradient(180deg, rgb(255 255 255 / .25), rgb(255 255 255 / 0) 40%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27);
 		border: 6px solid var(--gold); box-shadow: 0 0 0 3px #7a4a00, 0 20px 50px rgb(0 0 0 / .55), 0 0 60px rgb(247 185 40 / .5);
-		animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) .5s both;
+		animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both;
 	}
 	h2 {
 		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; color: #fff;
@@ -128,6 +137,7 @@
 	h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 1.3rem; color: #ffe27a; letter-spacing: .03em; }
 	.altre { margin: 8px 0 0; font-weight: 800; }
 	.ingioco { opacity: .8; font-size: .9rem; }
+	.controlla { background: none; border: 0; padding: 0; color: #ffd84a; text-decoration: underline; font-weight: 700; }
 	.vincitori { display: grid; gap: 14px; justify-items: center; }
 	.vincitore { display: grid; gap: 6px; justify-items: center; width: 100%; }
 	.vincitore p { margin: 0; }

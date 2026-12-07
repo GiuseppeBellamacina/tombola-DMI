@@ -3,6 +3,7 @@
 	import { memeFor } from '#lib/memes.ts';
 	import Confetti from './Confetti.svelte';
 	import { celebrate } from '#lib/lights.ts';
+	import { partita } from '#lib/partita.svelte.ts';
 
 	let confetti: Confetti;
 	let spinning = $state(false);
@@ -15,8 +16,13 @@
 
 	function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
 
+	let waiting = $state(false); // avviso di vincita aperto: si estrae dopo «Avanti»
+
 	async function extract() {
-		if (spinning || game.done) return;
+		if (spinning || waiting || game.done) return;
+		waiting = true;
+		await partita.avvisa(); // eventuali vincite dell'ultimo numero, annunciate solo ora
+		waiting = false;
 		spinning = true;
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		// rullo cosmetico che rallenta; il numero vero esce solo alla fine, quindi il tabellone non spoilera.
@@ -68,7 +74,7 @@
 		<p class="cap">{meme?.caption ?? ''}</p>
 	</div>
 
-	<button class="go" onclick={extract} disabled={spinning || game.done}>{game.done ? 'FINITA' : spinning ? '…' : 'ESTRAI'}</button>
+	<button class="go" onclick={extract} disabled={spinning || waiting || game.done}>{game.done ? 'FINITA' : spinning ? '…' : 'ESTRAI'}</button>
 
 	<div class="prev" aria-label="Ultimi tre numeri estratti">
 		<small>Prima:</small>

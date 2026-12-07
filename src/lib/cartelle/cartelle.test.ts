@@ -177,6 +177,8 @@ test('ambo, terno, ... solo con numeri estratti consecutivi nella riga', () => {
 	// un numero che unisce due sequenze dà solo il premio più alto (qui la cinquina);
 	// terno e quaterna saltati si possono vincere dopo con un'altra riga
 	const salto = calcolaVincite([D], [3, 12, 50, 80, 23, 37, 46, 69, 74], LIMITI_PREDEFINITI).vincite;
+	// il conteggio dei premi assegnati segue i premi dati, non quelli saltati
+	assert.deepEqual(calcolaVincite([D], [3, 12, 50, 80, 23], LIMITI_PREDEFINITI).assegnati, { ambo: 1, terno: 0, quaterna: 0, cinquina: 1, tombola: 0 });
 	assert.deepEqual(salto.map((v) => `${v.premio} @${v.estrazione} ${v.numeri.join(' ')}`), [
 		'ambo @2 3 12', 'cinquina @5 3 12 23 50 80', 'terno @8 37 46 69', 'quaterna @9 37 46 69 74'
 	]);
