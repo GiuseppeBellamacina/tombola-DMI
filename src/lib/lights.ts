@@ -6,7 +6,7 @@ type Strip = { el: HTMLElement; side: Side; gap: number; bulbs: Bulb[]; len: num
 type Out = { b: number; hue?: number };
 type Mode = (t: number, k: number, r: number, now: number) => Out;
 
-const PALETTE = ['#ffd84a', '#ffffff', '#ffb35c', '#7ff0d4', '#9ad7ff'];
+const PALETTE = ['#ffd84a', '#ffffff', '#ff4f6a', '#4ad7ff', '#5dff9a'];
 const GOLD = ['#ffd84a', '#ffffff'];
 const frac = (x: number) => x - Math.floor(x);
 
@@ -36,7 +36,7 @@ const modes: Record<string, { fn: Mode; colors?: string[] }> = {
 	// tutte insieme che pulsano
 	pulse: { fn: (_t, _k, _r, now) => ({ b: 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(now * 3.2)) }), colors: GOLD },
 	// due colori alternati a gruppi di 4
-	candy: { fn: (_t, k, _r, now) => ({ b: 0.35 + 0.65 * (Math.floor((k - now * 5) / 4) % 2 === 0 ? 1 : 0.2) }), colors: ['#7ff0d4', '#ffffff'] }
+	candy: { fn: (_t, k, _r, now) => ({ b: 0.35 + 0.65 * (Math.floor((k - now * 5) / 4) % 2 === 0 ? 1 : 0.2) }), colors: ['#ff4f6a', '#ffffff'] }
 };
 const names = Object.keys(modes);
 const celebrate_: Mode = (t, _k, _r, now) => ({ b: frac(t * 4 - now * 1.6) < 0.5 ? 1 : 0.15, hue: (t * 720 + now * 220) % 360 });

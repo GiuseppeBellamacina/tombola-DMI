@@ -1,9 +1,9 @@
 :root {
-	--bg1: #0a2447;
-	--bg2: #040c24;
+	--bg1: #9c1230;
+	--bg2: #2a040e;
 	--gold: #f7b928;
 	--gold-d: #b9780a;
-	--ink: #0b1d4a;
+	--ink: #2a1060;
 	--font: 'Baloo 2', system-ui, sans-serif;
 	--display: 'Bowlby One', 'Baloo 2', sans-serif;
 	--c1: #e63950; --t1: #fde8ec;
@@ -23,8 +23,8 @@ body {
 	font-weight: 600;
 	color: #fff;
 	background:
-		radial-gradient(ellipse 80% 45% at 50% 0%, #17607a 0%, transparent 70%),
-		radial-gradient(ellipse at 50% 100%, #0d3556 0%, transparent 60%),
+		radial-gradient(ellipse 70% 50% at 50% 12%, #d42a45 0%, transparent 70%),
+		radial-gradient(ellipse at 50% 100%, #5a0716 0%, transparent 60%),
 		linear-gradient(160deg, var(--bg1), var(--bg2));
 	background-attachment: fixed;
 	-webkit-font-smoothing: antialiased;

@@ -108,8 +108,8 @@
 
 	.sign {
 		position: relative; container-type: inline-size; flex: 0 1 860px; min-width: 0; text-align: center; padding: 40px 44px 38px; border-radius: 28px;
-		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #2a78b0, #17487f 55%, #0b2757); border: 7px solid var(--gold);
-		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .35); animation: glow 2.4s ease-in-out infinite;
+		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27); border: 7px solid var(--gold);
+		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25); animation: glow 2.4s ease-in-out infinite;
 	}
 	.strip { position: absolute; display: flex; justify-content: space-between; align-items: center; }
 	.strip.top, .strip.bottom { left: 24px; right: 24px; height: 12px; flex-direction: row; }
@@ -118,11 +118,11 @@
 	h1 {
 		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1rem, 5.8cqw, 3.4rem); line-height: 1.1; white-space: nowrap; color: #fff;
 		-webkit-text-stroke: clamp(3px, .5vw, 6px) var(--gold); paint-order: stroke fill;
-		text-shadow: 1px 1px 0 #0b2a5c, 2px 2px 0 #0b2a5c, 3px 3px 0 #0b2a5c, 4px 4px 0 #082350, 5px 5px 0 #082350, 6px 7px 0 #061b40, 0 0 28px rgb(255 220 120 / .55);
+		text-shadow: 1px 1px 0 #7a0f22, 2px 2px 0 #7a0f22, 3px 3px 0 #7a0f22, 4px 4px 0 #6b0d1f, 5px 5px 0 #6b0d1f, 6px 7px 0 #5a0b1a, 0 0 28px rgb(255 220 120 / .55);
 	}
 	.sub {
 		display: inline-block; margin: 14px 0 0; padding: 4px 20px; white-space: nowrap;
-		font-size: clamp(.7rem, 1.6vw, 1.1rem); font-weight: 800; letter-spacing: .04em; background: #06142e; color: #fff; border: 2px solid var(--gold); border-radius: 999px;
+		font-size: clamp(.7rem, 1.6vw, 1.1rem); font-weight: 800; letter-spacing: .04em; background: #2a1005; color: #fff; border: 2px solid var(--gold); border-radius: 999px;
 	}
 	@keyframes glow { 0%, 100% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 18px rgb(247 185 40 / .3); } 50% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 44px rgb(247 185 40 / .75); } }
 
