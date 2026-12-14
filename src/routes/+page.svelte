@@ -2,7 +2,7 @@
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
 	import Debug from '#lib/components/Debug.svelte';
-	import Snow from '#lib/components/Snow.svelte';
+	import Paesaggio from '#lib/components/Paesaggio.svelte';
 	import Premi from '#lib/components/Premi.svelte';
 	import { strip } from '#lib/lights.ts';
 
@@ -26,7 +26,7 @@
 	// stelline di contorno a ogni stella grande: [sinistra %, alto %, grandezza px, colore, ritardo s]
 	const minis: [number, number, number, string, number][] = [
 		[-38, 6, 26, '#ffd84a', 0], [112, -14, 20, '#ffffff', 0.8], [124, 52, 30, '#f7b928', 1.6],
-		[-26, 88, 20, '#9be7ff', 2.2], [40, 118, 24, '#e63950', 0.4], [60, -34, 18, '#1fb38f', 1.2]
+		[-26, 88, 20, '#9be7ff', 2.2], [40, 118, 24, '#ff9bd0', 0.4], [60, -34, 18, '#1fb38f', 1.2]
 	];
 </script>
 
@@ -43,7 +43,7 @@
 	</div>
 {/snippet}
 
-<Snow />
+<Paesaggio />
 <div class="page">
 <main>
 <div class="fit" {@attach fit}>
@@ -84,13 +84,13 @@
 	/* raggiera e fascio di luce che escono da dietro l'insegna */
 	.rays {
 		position: absolute; z-index: -2; left: 50%; top: 50%; width: min(2200px, 220vw); aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
-		background: repeating-conic-gradient(from 0deg, rgb(255 236 190 / .17) 0 5deg, transparent 5deg 15deg);
+		background: repeating-conic-gradient(from 0deg, rgb(170 255 235 / .09) 0 5deg, transparent 5deg 15deg);
 		-webkit-mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%); mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%);
 		animation: spin 140s linear infinite;
 	}
 	.beam {
 		position: absolute; z-index: -1; left: 50%; bottom: 40%; width: min(760px, 90%); height: 100vh; translate: -50% 0; pointer-events: none;
-		background: linear-gradient(to top, rgb(255 226 150 / .55), rgb(255 200 255 / .16) 55%, transparent 100%);
+		background: linear-gradient(to top, rgb(150 240 255 / .38), rgb(200 180 255 / .10) 55%, transparent 100%);
 		clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); filter: blur(10px); animation: beam 5s ease-in-out infinite;
 	}
 	@keyframes spin { to { rotate: 360deg; } }

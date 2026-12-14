@@ -119,16 +119,16 @@
 {/if}
 
 <style>
-	.overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(10 3 35 / .6); backdrop-filter: blur(3px); animation: fade .25s ease-out both; }
+	.overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgb(5 16 42 / .6); backdrop-filter: blur(3px); animation: fade .25s ease-out both; }
 	.popup {
 		width: min(640px, 100%); max-height: calc(100dvh - 40px); overflow: auto; text-align: center; padding: 22px clamp(16px, 4vw, 30px) 24px; border-radius: 26px;
-		background: linear-gradient(180deg, rgb(255 255 255 / .25), rgb(255 255 255 / 0) 40%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27);
+		background: linear-gradient(180deg, rgb(255 255 255 / .25), rgb(255 255 255 / 0) 40%), linear-gradient(180deg, #2a78b0, #17487f 55%, #0b2757);
 		border: 6px solid var(--gold); box-shadow: 0 0 0 3px #7a4a00, 0 20px 50px rgb(0 0 0 / .55), 0 0 60px rgb(247 185 40 / .5);
 		animation: pop .6s cubic-bezier(.2, 1.6, .4, 1) both;
 	}
 	h2 {
 		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; color: #fff;
-		-webkit-text-stroke: 4px var(--gold); paint-order: stroke fill; text-shadow: 3px 3px 0 #6b0d1f, 0 0 24px rgb(255 220 120 / .6);
+		-webkit-text-stroke: 4px var(--gold); paint-order: stroke fill; text-shadow: 3px 3px 0 #082350, 0 0 24px rgb(255 220 120 / .6);
 	}
 	.numero { margin: 4px 0 14px; font-size: 1.1rem; }
 	.numero b { margin-right: 4px; display: inline-grid; place-items: center; min-width: 44px; aspect-ratio: 1; margin-left: 4px; border-radius: 50%; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 60%, var(--gold)); box-shadow: 0 0 0 3px #fff; }
@@ -149,9 +149,9 @@
 	@keyframes pop { from { transform: scale(.4); opacity: 0; } }
 
 	.dock { position: fixed; z-index: 30; right: 30px; bottom: 28px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 60px); }
-	.toggle { padding: 8px 18px; border-radius: 999px; border: 2px solid var(--gold); color: #fff; font-weight: 800; background: rgb(10 3 35 / .8); box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+	.toggle { padding: 8px 18px; border-radius: 999px; border: 2px solid var(--gold); color: #fff; font-weight: 800; background: rgb(5 16 42 / .8); box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
 	.toggle:hover { background: rgb(40 15 90 / .9); }
-	.pannello { width: min(380px, calc(100vw - 60px)); max-height: 60dvh; overflow: auto; padding: 14px 16px; border-radius: 18px; background: rgb(10 3 35 / .9); border: 2px solid rgb(247 185 40 / .6); box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+	.pannello { width: min(380px, calc(100vw - 60px)); max-height: 60dvh; overflow: auto; padding: 14px 16px; border-radius: 18px; background: rgb(5 16 42 / .9); border: 2px solid rgb(247 185 40 / .6); box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
 	.pannello p { margin: 0 0 8px; }
 	.pannello ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 3px; font-weight: 500; font-size: .92rem; }
 	.pannello small { opacity: .75; }

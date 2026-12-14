@@ -35,7 +35,7 @@
 	<div class="strip bottom" {@attach strip('frame', 'bottom', 32)}></div>
 	<div class="strip left" {@attach strip('frame', 'left', 32)}></div>
 </div>
-<Decor />
+{#if page.route.id !== '/'}<Decor />{/if}
 
 <nav class="tabs" aria-label="Sezioni">
 	{#each tabs as t}
