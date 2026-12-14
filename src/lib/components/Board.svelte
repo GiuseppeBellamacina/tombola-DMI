@@ -40,12 +40,14 @@
 		box-shadow: 0 0 0 2px #fff, 0 0 14px var(--c); animation: pop .6s cubic-bezier(.3, 1.6, .5, 1);
 	}
 	.ball.off { opacity: .45; font-size: clamp(.6rem, 1.3vw, 1.1rem); }
-	.ball.now::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--gold); animation: ping 1.4s ease-out infinite; }
+	.ball.now::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid var(--c); animation: ping 1.4s ease-out infinite; }
 	@keyframes ping { 0% { transform: scale(.95); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
 	/* ultimo estratto: pallina d'oro, ingrandita, con alone */
+	/* la riga col numero appena uscito sta sopra le altre: l'alone non finisce sotto la riga vicina */
+	.row:has(.ball.now) { position: relative; z-index: 5; }
 	.ball.now.hit { color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 55%, var(--gold)); border-color: #fff; }
 	.ball.now { animation: pop .6s cubic-bezier(.3, 1.6, .5, 1), pulse 1.1s ease-in-out .6s infinite; z-index: 1; }
 	@keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
-	@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px var(--gold), 0 0 16px 2px var(--gold); } 50% { transform: scale(1.3); box-shadow: 0 0 0 4px var(--gold), 0 0 30px 10px rgb(247 185 40 / .85); } }
+	@keyframes pulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px var(--c), 0 0 16px 2px var(--c); } 50% { transform: scale(1.3); box-shadow: 0 0 0 4px var(--c), 0 0 30px 10px color-mix(in srgb, var(--c) 85%, transparent); } }
 	@media (prefers-reduced-motion: reduce) { .ball, .ball.hit, .ball.now { animation: none; } .ball.now::after { display: none; } }
 </style>
