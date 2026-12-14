@@ -15,6 +15,12 @@
 	// prima dell'inizio nel riquadro girano le battute, in ordine casuale (il rimescolamento parte dopo il caricamento)
 	let ordine = $state(battute.map((_, i) => i));
 	let k = $state(0);
+	// ogni lettera e' una lampadina: parole intere (non si spezzano) e lettere numerate per sfasare i colori
+	const COL_LUCI = ['#ffd84a', '#ff7a8a', '#6ff0cf', '#7cc8ff'];
+	function parole(t: string) {
+		let i = 0;
+		return t.split(' ').map((p) => ({ lettere: [...p].map((c) => ({ c, i: i++ })) }));
+	}
 	const natale = ['🎄', '🎅', '⭐', '🎁', '⛄', '🦌', '🔔', '🍪', '🧦', '❄️', '🤶', '🕯️'];
 	onMount(() => {
 		ordine = battute.map((_, i) => i).sort(() => Math.random() - 0.5);
@@ -83,7 +89,7 @@
 				{/key}
 			{:else}
 				{#if !game.done && !spinning}
-					{#key k}<p class="joke">{battute[ordine[k]]}</p>{/key}
+					{#key k}<p class="joke" aria-label={battute[ordine[k]]}>{#each parole(battute[ordine[k]]) as p}<span class="w" aria-hidden="true">{#each p.lettere as l}<span class="l" style="--i:{l.i};--cl:{COL_LUCI[l.i % COL_LUCI.length]}">{l.c}</span>{/each}</span>{' '}{/each}</p>{/key}
 					<p class="start">Premi ESTRAI per iniziare</p>
 				{:else}
 					<p class="hint">{game.done ? 'TOMBOLA! Sono usciti tutti i numeri.' : 'Estrazione in corso…'}</p>
@@ -139,6 +145,13 @@
 	.fill .bg { position: absolute; inset: 0; object-fit: cover; filter: blur(18px) brightness(.7); transform: scale(1.2); }
 	.soon { font-size: 4rem; }
 	.cap { margin: 12px 4px 2px; min-height: 2.6em; display: grid; place-items: center; font-weight: 800; font-size: clamp(1.2rem, 1.5vw, 1.55rem); line-height: 1.2; text-wrap: balance; }
+	.w { display: inline-block; white-space: nowrap; }
+	/* luci di Natale: ogni lettera cambia colore e si accende a turno */
+	.l { color: #fff; animation: luce 5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); }
+	@keyframes luce {
+		0%, 62%, 100% { color: #fff; text-shadow: none; }
+		78% { color: var(--cl); text-shadow: 0 0 5px var(--cl); }
+	}
 	.joke { margin: 0; padding: 0 22px; font-family: var(--display); font-weight: 400; font-size: clamp(1.15rem, 1.5vw, 1.5rem); line-height: 1.3; text-align: center; text-wrap: balance; animation: fadein .6s ease-out; }
 	.start { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-size: .9rem; opacity: .75; }
 	.hint { margin: 0; padding: 0 16px; opacity: .85; font-weight: 600; }
@@ -160,5 +173,5 @@
 	.foot { display: flex; gap: 14px; align-items: center; font-size: 1.05rem; opacity: 1; flex-wrap: wrap; justify-content: center; }
 	.link { background: none; border: 0; color: #ffd84a; text-decoration: underline; padding: 4px; }
 	.link:disabled { opacity: .4; cursor: default; }
-	@media (prefers-reduced-motion: reduce) { .bigball.spin, .num.land, .fill { animation: none; } }
+	@media (prefers-reduced-motion: reduce) { .bigball.spin, .num.land, .fill, .l { animation: none; } .l { color: #fff; } }
 </style>
