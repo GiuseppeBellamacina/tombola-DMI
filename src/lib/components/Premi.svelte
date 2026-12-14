@@ -3,6 +3,7 @@
 	// pannello con i premi assegnati. Compare solo se sono state caricate le cartelle.
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { intro } from '#lib/intro.svelte.ts';
 	import { game } from '#lib/game.svelte.ts';
 	import { partita } from '#lib/partita.svelte.ts';
 	import { PREMI, type Premio, type Vincita } from '#lib/cartelle/vincite.ts';
@@ -90,7 +91,7 @@
 	</div>
 {/if}
 
-{#if stato}
+{#if stato && intro.aperto}
 	<div class="dock">
 		{#if aperto}
 			<div class="pannello" id="premi-pannello">

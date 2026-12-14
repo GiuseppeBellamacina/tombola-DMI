@@ -5,6 +5,7 @@
 	import Paesaggio from '#lib/components/Paesaggio.svelte';
 	import Premi from '#lib/components/Premi.svelte';
 	import { strip } from '#lib/lights.ts';
+	import { intro } from '#lib/intro.svelte.ts';
 
 	// Su schermi larghi rimpicciolisce tutto il contenuto finché sta intero nella finestra: niente scroll.
 	function fit(el: HTMLElement) {
@@ -44,7 +45,10 @@
 {/snippet}
 
 <Paesaggio />
-<div class="page">
+{#if !intro.aperto}
+	<button class="inizia" {@attach (b) => b.focus()} onclick={() => (intro.aperto = true)}>INIZIA</button>
+{/if}
+<div class="page" class:nascosta={!intro.aperto} inert={!intro.aperto}>
 <main>
 <div class="fit" {@attach fit}>
 	<div class="hero">
@@ -75,7 +79,16 @@
 
 <style>
 	/* ritaglia raggiera e fascio: senza, sbordano e fanno scorrere la pagina */
-	.page { position: relative; overflow: clip; }
+	.page { position: relative; overflow: clip; transition: opacity .9s ease, visibility .9s; }
+	.page.nascosta { opacity: 0; visibility: hidden; pointer-events: none; }
+	.inizia {
+		position: fixed; z-index: 30; left: 50%; bottom: clamp(28px, 7vh, 80px); translate: -50% 0; padding: 14px 54px; border-radius: 999px; cursor: pointer;
+		font: inherit; font-family: var(--display); font-size: clamp(1.3rem, 2.4vw, 1.9rem); letter-spacing: .06em; color: #3a1d00; border: 3px solid #fff6c8;
+		background: linear-gradient(180deg, #ffe27a, var(--gold) 55%, #e39a10); box-shadow: 0 8px 22px rgb(0 0 0 / .5), 0 0 26px rgb(247 185 40 / .6);
+		animation: pulsa 2.2s ease-in-out infinite;
+	}
+	.inizia:hover { filter: brightness(1.08); scale: 1.04; } .inizia:active { scale: .97; }
+	@keyframes pulsa { 0%, 100% { box-shadow: 0 8px 22px rgb(0 0 0 / .5), 0 0 16px rgb(247 185 40 / .4); } 50% { box-shadow: 0 8px 22px rgb(0 0 0 / .5), 0 0 40px rgb(247 185 40 / .95); } }
 	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
 	.fit { width: 100%; display: flex; flex-direction: column; align-items: center; }
 	@media (min-width: 1000px) { main { height: 100dvh; min-height: 0; padding-block: 28px; } }
@@ -128,6 +141,6 @@
 
 	.grid { display: grid; gap: 22px; align-items: center; justify-content: center; width: 100%; }
 	@media (min-width: 1000px) { .grid { grid-template-columns: clamp(360px, 30vw, 450px) minmax(0, 1fr); } }
-	@media (prefers-reduced-motion: reduce) { .sign, .bigstar, .mini, .shine, .rays, .beam { animation: none; } .shine { opacity: .8; } }
+	@media (prefers-reduced-motion: reduce) { .inizia, .sign, .bigstar, .mini, .shine, .rays, .beam { animation: none; } .shine { opacity: .8; } }
 	@media (max-width: 700px) { main { padding-top: 70px; } .starwrap { display: none; } .sign { padding: 34px 26px 32px; } .strip.top, .strip.bottom { left: 16px; right: 16px; } }
 </style>

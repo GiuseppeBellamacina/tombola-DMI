@@ -117,9 +117,16 @@ export function avvia(host: HTMLElement, fermo: boolean) {
 	const gV = mergeGeometries(verdi)!, gN = mergeGeometries(nevi)!;
 	const abeti: [number, number, number, number][] = []; // x, z, scala, rot
 	const radura = (x: number, z: number) => Math.abs(x) < 10 && z > -19 && z < 0;
-	for (let i = 0; i < 14; i++) { const lato = i % 2 ? 1 : -1; abeti.push([lato * between(11, 25), between(-2, 4), between(0.7, 1.2), rnd() * 6.28]); }
-	while (abeti.length < 100) { const x = between(-46, 46), z = between(-3, -30); if (!radura(x, z)) abeti.push([x, z, between(0.7, 1.3), rnd() * 6.28]); }
-	while (abeti.length < 250) abeti.push([between(-75, 75), between(-30, -66), between(0.9, 1.8), rnd() * 6.28]);
+	// niente alberi uno dentro l'altro: ogni nuovo abete deve stare a distanza dai precedenti
+	const libero = (x: number, z: number, s: number) => abeti.every(([x2, z2, s2]) => Math.hypot(x - x2, z - z2) > 1.05 * (s + s2));
+	const pianta = (gen: () => [number, number, number, number], inRadura = false) => {
+		for (let t = 0; t < 40; t++) { const a = gen(); if ((inRadura || !radura(a[0], a[1])) && libero(a[0], a[1], a[2])) { abeti.push(a); return; } }
+	};
+	for (let i = 0; i < 14; i++) { const lato = i % 2 ? 1 : -1; pianta(() => [lato * between(11, 25), between(-2, 4), between(0.7, 1.2), rnd() * 6.28]); }
+	for (let g = 0; g < 2000 && abeti.length < 100; g++) pianta(() => [between(-46, 46), between(-3, -30), between(0.7, 1.3), rnd() * 6.28]);
+	for (let g = 0; g < 2000 && abeti.length < 250; g++) pianta(() => [between(-75, 75), between(-30, -66), between(0.9, 1.8), rnd() * 6.28]);
+	// alberelli sparsi nella radura
+	for (const a of [[-2.5, -13.5, 0.5], [3.4, -14.5, 0.55], [-8.2, -8.6, 0.55], [8.6, -8.4, 0.5], [-9.8, -14, 0.7], [-4.2, -3, 0.38], [5.8, -3.6, 0.42]]) pianta(() => [a[0], a[1], a[2], rnd() * 6.28], true);
 	const mV = new THREE.InstancedMesh(gV, new THREE.MeshStandardMaterial({ color: 0x143d33, roughness: 0.95, flatShading: true }), abeti.length);
 	const mN = new THREE.InstancedMesh(gN, new THREE.MeshStandardMaterial({ color: 0xf2f6ff, roughness: 0.8, flatShading: true }), abeti.length);
 	const o = new THREE.Object3D();
@@ -156,6 +163,88 @@ export function avvia(host: HTMLElement, fermo: boolean) {
 		decora(x, z, s, sy, r);
 	});
 	scene.add(mV, mN);
+
+	// dettagli nella radura: albero grande con la stella, pupazzi di neve, lampioni, regali, laghetto, staccionate, ghirlanda
+	const std = (c: number, r = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+	const gira: THREE.Object3D[] = [];
+	const alloro = glowTexture([[0, 'rgba(255,215,130,.95)'], [0.35, 'rgba(255,190,90,.35)'], [1, 'rgba(255,170,60,0)']]);
+	const bagliore = (x: number, y: number, z: number, d: number, tex = alloro) => {
+		const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+		sp.position.set(x, y, z); sp.scale.setScalar(d); scene.add(sp);
+	};
+	{ // albero centrale
+		const x = 0.4, z = -10.5, s = 1.3, y = hgt(x, z) - 0.1;
+		for (const [g, m] of [[gV, mV.material], [gN, mN.material]] as [THREE.BufferGeometry, THREE.Material][]) {
+			const t = new THREE.Mesh(g, m); t.position.set(x, y, z); t.scale.setScalar(s); scene.add(t);
+		}
+		decora(x, z, s, 1, 0); decora(x, z, s, 1, 2);
+		const sh = new THREE.Shape();
+		for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.17 : 0.42, a = Math.PI / 2 + (i * Math.PI) / 5; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+		const st = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }).translate(0, 0, -0.07), new THREE.MeshBasicMaterial({ color: 0xffd84a, fog: false }));
+		st.position.set(x, y + 5.95 * s + 0.3, z); scene.add(st); gira.push(st);
+		bagliore(x, st.position.y, z, 5);
+		const regalo = (dx: number, dz: number, w: number, h: number, c: number, nastro: number, rot: number) => {
+			const gx = x + dx, gz = z + dz, g = new THREE.Group();
+			g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), std(c, 0.6)));
+			g.add(new THREE.Mesh(new THREE.BoxGeometry(w * 1.04, h * 1.04, w * 0.18), std(nastro, 0.5)));
+			g.add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.18, h * 1.04, w * 1.04), std(nastro, 0.5)));
+			const fiocco = new THREE.Mesh(new THREE.SphereGeometry(w * 0.16, 8, 6), std(nastro, 0.5)); fiocco.position.y = h * 0.55; g.add(fiocco);
+			g.position.set(gx, hgt(gx, gz) + h / 2 - 0.05, gz); g.rotation.y = rot; scene.add(g);
+		};
+		regalo(-1.5, 1.7, 0.7, 0.55, 0xd93a52, 0xffd84a, 0.3); regalo(-0.6, 2.2, 0.5, 0.45, 0x2fa3d9, 0xffffff, -0.4); regalo(0.9, 2.0, 0.8, 0.65, 0x2fbf8f, 0xff86c8, 0.2);
+		regalo(1.8, 1.4, 0.5, 0.4, 0xf2a93a, 0xd93a52, -0.2); regalo(-2.2, 0.8, 0.45, 0.4, 0x8a4fd3, 0xffd84a, 0.5);
+	}
+	const pupazzo = (x: number, z: number, s: number, rot: number) => {
+		const g = new THREE.Group(), bianco = std(0xf4f8ff, 0.7);
+		for (const [r, yy] of [[0.55, 0.5], [0.4, 1.28], [0.28, 1.84]] as [number, number][]) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), bianco); m.position.y = yy; g.add(m); }
+		const naso = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 6), std(0xf28a1e)); naso.rotation.x = Math.PI / 2; naso.position.set(0, 1.86, 0.34); g.add(naso);
+		for (const ex of [-0.09, 0.09]) { const oc = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), std(0x111111)); oc.position.set(ex, 1.93, 0.25); g.add(oc); }
+		for (const by of [1.2, 1.4]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), std(0x111111)); b.position.set(0, by, 0.39); g.add(b); }
+		const sciarpa = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.07, 6, 14), std(0xd93a52)); sciarpa.rotation.x = Math.PI / 2; sciarpa.position.y = 1.58; g.add(sciarpa);
+		const coda = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.35, 0.05), std(0xd93a52)); coda.position.set(0.2, 1.38, 0.2); g.add(coda);
+		const cappello = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.3, 10), std(0x1a1a22)); cappello.position.y = 2.2; g.add(cappello);
+		const tesa = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 12), std(0x1a1a22)); tesa.position.y = 2.06; g.add(tesa);
+		for (const sd of [-1, 1]) { const br = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.7, 5), std(0x4a3020)); br.position.set(sd * 0.62, 1.4, 0); br.rotation.z = sd * -1.0; g.add(br); }
+		g.position.set(x, hgt(x, z) + 0.05, z); g.scale.setScalar(s); g.rotation.y = rot; scene.add(g);
+	};
+	pupazzo(-2.4, -4.4, 1, 0.4); pupazzo(3.6, -5, 0.8, -0.5);
+	const lampioni: THREE.Vector3[] = [];
+	const lampione = (x: number, z: number) => {
+		const y = hgt(x, z);
+		const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 2.3, 6), std(0x1b2140)); p.position.set(x, y + 1.1, z); scene.add(p);
+		const l = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8, fog: false })); l.position.set(x, y + 2.35, z); scene.add(l);
+		const c = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.2, 8), std(0x1b2140)); c.position.set(x, y + 2.6, z); scene.add(c);
+		bagliore(x, y + 2.35, z, 3.4);
+		const s = new THREE.Mesh(new THREE.CircleGeometry(2.1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: alloro, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+		s.position.set(x, y + 0.12, z); scene.add(s);
+		lampioni.push(new THREE.Vector3(x, y + 2.3, z));
+	};
+	lampione(-1.0, -5.0); lampione(2.2, -6.8); lampione(-8.4, -10.5); lampione(8.8, -13.5);
+	{ // ghirlanda di luci tra i primi due lampioni
+		const [a, b] = lampioni;
+		for (let k = 0; k <= 36; k++) {
+			const u = k / 36, c = COL_LUCI[k % COL_LUCI.length];
+			luciP.push(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u - Math.sin(u * Math.PI) * 0.55, a.z + (b.z - a.z) * u); luciC.push(c.r, c.g, c.b); luciF.push(rnd() * 6.28);
+		}
+	}
+	const staccionata = (x0: number, z0: number, x1: number, z1: number) => {
+		const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.5), pts: THREE.Vector3[] = [];
+		for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n; pts.push(new THREE.Vector3(x, hgt(x, z), z)); }
+		for (const p of pts) {
+			const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.55, 0.09), std(0x6b4a30)); m.position.set(p.x, p.y + 0.22, p.z); scene.add(m);
+			const nv = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.14), std(0xf2f6ff, 0.7)); nv.position.set(p.x, p.y + 0.52, p.z); scene.add(nv);
+		}
+		for (let i = 0; i < n; i++) for (const h of [0.18, 0.38]) {
+			const a = pts[i].clone().add(new THREE.Vector3(0, h, 0)), b = pts[i + 1].clone().add(new THREE.Vector3(0, h, 0)), d = b.clone().sub(a);
+			const r = new THREE.Mesh(new THREE.BoxGeometry(d.length(), 0.05, 0.04), std(0x6b4a30)); r.position.copy(a).addScaledVector(d, 0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize()); scene.add(r);
+		}
+	};
+	staccionata(-7.8, -5.6, -3.0, -5.9); staccionata(3.3, -8.6, 7.8, -9.0);
+	{ // laghetto ghiacciato
+		const x = -9.2, z = -6, ys = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => hgt(x + Math.cos(i * 0.785) * 2.2, z + Math.sin(i * 0.785) * 1.5));
+		const l = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xa8dcf5, roughness: 0.12, metalness: 0.35, emissive: 0x16385c }));
+		l.scale.set(2.2, 1, 1.5); l.position.set(x, Math.max(...ys) + 0.03, z); scene.add(l);
+	}
 	const pallineMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), palline.length);
 	palline.forEach((b, i) => { o.position.set(b.p[0], b.p[1], b.p[2]); o.scale.setScalar(b.r); o.rotation.set(0, 0, 0); o.updateMatrix(); pallineMesh.setMatrixAt(i, o.matrix); pallineMesh.setColorAt(i, b.c); });
 	scene.add(pallineMesh);
@@ -258,6 +347,7 @@ export function avvia(host: HTMLElement, fermo: boolean) {
 				p.setXYZ(i, x, y, p.getZ(i));
 			}
 			p.needsUpdate = true;
+			for (const g of gira) g.rotation.y = s * 0.9;
 			for (const f of finestre) f.m.color.setRGB(1, 0.72 + 0.1 * Math.sin(s * 2.1 + f.f), 0.34).multiplyScalar(0.88 + 0.12 * Math.sin(s * 3 + f.f * 2));
 			for (const f of fumi) {
 				f.t = (f.t + dt / 5) % 1;

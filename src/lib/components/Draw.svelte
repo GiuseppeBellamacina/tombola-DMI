@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { battute } from '#lib/battute.ts';
 	import { partita } from '#lib/partita.svelte.ts';
+	import { intro } from '#lib/intro.svelte.ts';
 
 	let confetti: Confetti;
 	let spinning = $state(false);
@@ -57,7 +58,7 @@
 	}
 
 	function onkey(e: KeyboardEvent) {
-		if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); extract(); }
+		if (intro.aperto && (e.key === ' ' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); extract(); }
 	}
 </script>
 

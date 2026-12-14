@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { intro } from '#lib/intro.svelte.ts';
 	import { game } from '#lib/game.svelte.ts';
 	import { partita } from '#lib/partita.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -21,6 +22,8 @@
 	];
 
 	let { children }: LayoutProps = $props();
+	// nella home, prima di INIZIA, cornice e schede restano nascoste
+	const nascosto = $derived(page.route.id === '/' && !intro.aperto);
 </script>
 
 <svelte:head>
@@ -29,7 +32,7 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<div class="frame" aria-hidden="true">
+<div class="frame" class:nascosto aria-hidden="true">
 	<div class="strip top" {@attach strip('frame', 'top', 32)}></div>
 	<div class="strip right" {@attach strip('frame', 'right', 32)}></div>
 	<div class="strip bottom" {@attach strip('frame', 'bottom', 32)}></div>
@@ -37,7 +40,7 @@
 </div>
 {#if page.route.id !== '/'}<Decor />{/if}
 
-<nav class="tabs" aria-label="Sezioni">
+<nav class="tabs" class:nascosto inert={nascosto} aria-label="Sezioni">
 	{#each tabs as t}
 		<a href={t.href} aria-current={page.route.id === t.id ? 'page' : undefined}>{t.label}</a>
 	{/each}
@@ -56,5 +59,7 @@
 	.tabs a:hover { background: rgb(255 255 255 / .25); }
 	.tabs a[aria-current='page'] { background: linear-gradient(180deg, #ffe27a, var(--gold) 55%, #e39a10); color: #3a1d00; }
 	@media (max-width: 700px) { .tabs { top: 18px; right: 50%; translate: 50% 0; } }
+	.frame, .tabs { transition: opacity .9s ease, visibility .9s; }
+	.nascosto { opacity: 0; visibility: hidden; }
 	.top { top: -10px; } .bottom { bottom: -10px; } .left { left: -10px; } .right { right: -10px; }
 </style>
