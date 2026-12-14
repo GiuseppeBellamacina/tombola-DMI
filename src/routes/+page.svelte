@@ -77,7 +77,7 @@
 	main { position: relative; z-index: 1; max-width: 1500px; min-height: 100dvh; margin: 0 auto; padding: 40px clamp(22px, 3vw, 48px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
 	.fit { width: 100%; display: flex; flex-direction: column; align-items: center; }
 	@media (min-width: 1000px) { main { height: 100dvh; min-height: 0; padding-block: 28px; } }
-	.hero { position: relative; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 90px); margin-bottom: 34px; }
+	.hero { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 90px); margin-bottom: 34px; }
 
 	/* raggiera e fascio di luce che escono da dietro l'insegna */
 	.rays {
@@ -105,7 +105,7 @@
 	@keyframes glint { 0%, 100% { opacity: 0; scale: .3; } 50% { opacity: 1; scale: 1; } }
 
 	.sign {
-		position: relative; container-type: inline-size; width: min(860px, 100%); text-align: center; padding: 40px 44px 38px; border-radius: 28px;
+		position: relative; container-type: inline-size; flex: 0 1 860px; min-width: 0; text-align: center; padding: 40px 44px 38px; border-radius: 28px;
 		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27); border: 7px solid var(--gold);
 		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25); animation: glow 2.4s ease-in-out infinite;
 	}
