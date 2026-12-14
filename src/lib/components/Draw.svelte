@@ -59,9 +59,11 @@
 				{#key cur}
 					<div class="fill">
 						{#if meme.src && meme.video}
-							<video src={meme.src} autoplay muted loop playsinline></video>
+							<video class="bg" src={meme.src} autoplay muted loop playsinline aria-hidden="true"></video>
+								<video src={meme.src} autoplay muted loop playsinline></video>
 						{:else if meme.src}
-							<img src={meme.src} alt={meme.caption} />
+							<img class="bg" src={meme.src} alt="" aria-hidden="true" />
+								<img src={meme.src} alt={meme.caption} />
 						{:else}
 							<div class="soon">🎱</div>
 						{/if}
@@ -116,9 +118,10 @@
 	.media { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
 	.fill { position: absolute; inset: 0; display: grid; place-items: center; animation: fadein .45s ease-out; }
 	@keyframes fadein { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
-	.fill :is(img, video) { width: 100%; height: 100%; object-fit: contain; display: block; }
+	.fill :is(img, video) { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+	.fill .bg { position: absolute; inset: 0; object-fit: cover; filter: blur(18px) brightness(.7); transform: scale(1.2); }
 	.soon { font-size: 4rem; }
-	.cap { margin: 10px 4px 0; min-height: 2.5em; display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; line-height: 1.25; }
+	.cap { margin: 12px 4px 2px; min-height: 2.6em; display: grid; place-items: center; font-weight: 800; font-size: clamp(1.2rem, 1.5vw, 1.55rem); line-height: 1.2; text-wrap: balance; }
 	.hint { margin: 0; padding: 0 16px; opacity: .85; font-weight: 600; }
 
 	.go {
@@ -131,11 +134,11 @@
 	.go:disabled { filter: grayscale(.6) brightness(.8); cursor: default; }
 
 	.prev { display: flex; align-items: center; gap: 10px; }
-	.prev small { font-weight: 800; opacity: .85; }
-	.mini { width: 46px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 1.25rem; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 60%, var(--gold)); box-shadow: 0 0 0 3px #fff; opacity: var(--o); }
+	.prev small { font-weight: 800; font-size: 1.05rem; opacity: .95; }
+	.mini { width: 56px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 1.5rem; color: var(--ink); background: radial-gradient(circle at 35% 30%, #fff, #ffe9a6 60%, var(--gold)); box-shadow: 0 0 0 3px #fff; opacity: calc(.45 + var(--o) * .55); }
 	.mini.none { background: rgb(255 255 255 / .12); color: #fff; box-shadow: 0 0 0 2px rgb(255 255 255 / .3); }
 
-	.foot { display: flex; gap: 14px; align-items: center; font-size: .9rem; opacity: .9; flex-wrap: wrap; justify-content: center; }
+	.foot { display: flex; gap: 14px; align-items: center; font-size: 1.05rem; opacity: 1; flex-wrap: wrap; justify-content: center; }
 	.link { background: none; border: 0; color: #ffd84a; text-decoration: underline; padding: 4px; }
 	.link:disabled { opacity: .4; cursor: default; }
 	@media (prefers-reduced-motion: reduce) { .bigball.spin, .num.land, .fill { animation: none; } }

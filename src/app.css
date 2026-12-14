@@ -1,6 +1,6 @@
 :root {
-	--bg1: #3b1a86;
-	--bg2: #170745;
+	--bg1: #9c1230;
+	--bg2: #2a040e;
 	--gold: #f7b928;
 	--gold-d: #b9780a;
 	--ink: #2a1060;
@@ -23,8 +23,8 @@ body {
 	font-weight: 600;
 	color: #fff;
 	background:
-		radial-gradient(ellipse 70% 50% at 50% 12%, #5b2bb8 0%, transparent 70%),
-		radial-gradient(ellipse at 50% 100%, #2a0f6b 0%, transparent 60%),
+		radial-gradient(ellipse 70% 50% at 50% 12%, #d42a45 0%, transparent 70%),
+		radial-gradient(ellipse at 50% 100%, #5a0716 0%, transparent 60%),
 		linear-gradient(160deg, var(--bg1), var(--bg2));
 	background-attachment: fixed;
 	-webkit-font-smoothing: antialiased;

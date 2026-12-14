@@ -2,6 +2,7 @@
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
 	import Debug from '#lib/components/Debug.svelte';
+	import Snow from '#lib/components/Snow.svelte';
 	import Premi from '#lib/components/Premi.svelte';
 	import { strip } from '#lib/lights.ts';
 
@@ -42,6 +43,7 @@
 	</div>
 {/snippet}
 
+<Snow />
 <div class="page">
 <main>
 <div class="fit" {@attach fit}>
