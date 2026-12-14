@@ -1,4 +1,4 @@
-# Cartelle della Tombola DMI
+# Cartelle della Tombola di Matematica
 
 Script per creare le cartelle da stampare, nello stesso stile del PDF
 `cartelle_tombola_DMI_super.pdf` (testata con lampadine, titolo dorato,
@@ -59,7 +59,7 @@ script si possono caricare sul sito ed estendere da lì:
 {
   "formato": "tombola-dmi-cartelle",
   "versione": 2,
-  "titolo": "TOMBOLA DMI",
+  "titolo": "TOMBOLA DI MATEMATICA",
   "seme": 42,
   "generazioni": [
     { "seme": 42, "da": 1, "a": 120, "cartelle": 120, "intensita": 1, "data": "2026-12-05T10:00:00Z", "origine": "python" },

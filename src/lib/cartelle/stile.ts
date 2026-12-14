@@ -1,5 +1,5 @@
 /**
- * Disegno delle cartelle nello stile "TOMBOLA DMI" (stesse misure di cartelle/stile.py,
+ * Disegno delle cartelle nello stile "TOMBOLA DI MATEMATICA" (stesse misure di cartelle/stile.py,
  * ricavate dal PDF originale). Coordinate in punti, origine nell'angolo in basso a
  * sinistra del bordo dorato; l'ombra sporge di OMBRA_DX a destra e OMBRA_DY in basso.
  */
@@ -65,7 +65,7 @@ function sfumatura(p: Pagina, x: number, yTop: number, w: number, hTot: number, 
 	}
 }
 
-export function disegnaCartella(p: Pagina, griglia: Griglia, numero: number, serie: number, titolo = 'TOMBOLA DMI') {
+export function disegnaCartella(p: Pagina, griglia: Griglia, numero: number, serie: number, titolo = 'TOMBOLA DI MATEMATICA') {
 	const base = COLORI[(numero - 1) % COLORI.length];
 	p.saveState();
 

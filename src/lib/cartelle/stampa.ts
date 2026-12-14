@@ -16,7 +16,7 @@ export interface OpzioniStampa extends ParametriPagina {
 
 export const STAMPA_PREDEFINITA: OpzioniStampa = {
 	modo: 'auto', perPagina: 8, larghezzaMm: 190, larghezzaMinMm: 110,
-	formato: 'A4', margineMm: 5, spazioMm: 2, titolo: 'TOMBOLA DMI'
+	formato: 'A4', margineMm: 5, spazioMm: 2, titolo: 'TOMBOLA DI MATEMATICA'
 };
 
 const larghezzaOriginaleMm = LARGHEZZA / MM;

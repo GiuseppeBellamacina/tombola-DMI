@@ -54,7 +54,7 @@
 			<div class="strip sm right" {@attach strip('sign', 'right', 26)}></div>
 			<div class="strip sm bottom" {@attach strip('sign', 'bottom', 26)}></div>
 			<div class="strip sm left" {@attach strip('sign', 'left', 26)}></div>
-			<h1>TOMBOLA DMI</h1>
+			<h1>TOMBOLA DI MATEMATICA</h1>
 			<p class="sub">★ BUONA FORTUNA A TUTTI ★</p>
 		</header>
 		{@render bigstar('r')}
@@ -114,7 +114,7 @@
 	.strip.left, .strip.right { top: 24px; bottom: 24px; width: 12px; flex-direction: column; }
 	.strip.top { top: 12px; } .strip.bottom { bottom: 12px; } .strip.left { left: 12px; } .strip.right { right: 12px; }
 	h1 {
-		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 6.2vw, 4.6rem); line-height: 1.1; color: #fff;
+		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1.3rem, 4.6vw, 3.4rem); line-height: 1.1; white-space: nowrap; color: #fff;
 		-webkit-text-stroke: clamp(3px, .5vw, 6px) var(--gold); paint-order: stroke fill;
 		text-shadow: 1px 1px 0 #7a0f22, 2px 2px 0 #7a0f22, 3px 3px 0 #7a0f22, 4px 4px 0 #6b0d1f, 5px 5px 0 #6b0d1f, 6px 7px 0 #5a0b1a, 0 0 28px rgb(255 220 120 / .55);
 	}

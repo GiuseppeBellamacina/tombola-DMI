@@ -241,7 +241,7 @@
 	const trovata = $derived(partita.file && cerca ? partita.file.cartelle.find((c) => c.cartella === cerca) ?? null : null);
 </script>
 
-<svelte:head><title>Cartelle · Tombola DMI</title></svelte:head>
+<svelte:head><title>Cartelle · Tombola di Matematica</title></svelte:head>
 
 <main>
 	<h1>Cartelle</h1>

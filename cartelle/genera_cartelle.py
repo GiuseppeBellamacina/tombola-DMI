@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea il PDF da stampare con le cartelle della Tombola DMI.
+"""Crea il PDF da stampare con le cartelle della Tombola di Matematica.
 
 Esempi:
     python3 cartelle/genera_cartelle.py 120
@@ -51,7 +51,7 @@ def scegli_impaginazione(args):
 def disegna_pdf(griglie, imp, percorso, titolo, seed):
     rng = random.Random(seed)
     c = rl_canvas.Canvas(str(percorso), pagesize=imp.pagina)
-    c.setTitle("Tombola DMI - Cartelle")
+    c.setTitle("Tombola di Matematica - Cartelle")
     s = imp.scala
     fw, fh = stile.INGOMBRO
     per_pagina = imp.per_pagina
@@ -74,7 +74,7 @@ def disegna_pdf(griglie, imp, percorso, titolo, seed):
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        description="Genera le cartelle della Tombola DMI (serie da 6 con tutti i numeri 1-90) "
+        description="Genera le cartelle della Tombola di Matematica (serie da 6 con tutti i numeri 1-90) "
                     "e il PDF da stampare.")
     p.add_argument("numero", type=int, help="quante cartelle creare")
     p.add_argument("-o", "--output", default=str(Path(__file__).resolve().parent / "output" / "cartelle_tombola_DMI.pdf"),
@@ -93,7 +93,7 @@ def main(argv=None):
     p.add_argument("--seed", type=int, help="seme casuale, per rigenerare le stesse cartelle")
     p.add_argument("--intensita", type=float, default=1.0,
                    help="quanto lavora l'ottimizzazione (default 1; 2 = il doppio)")
-    p.add_argument("--titolo", default="TOMBOLA DMI", help="scritta sulle cartelle")
+    p.add_argument("--titolo", default="TOMBOLA DI MATEMATICA", help="scritta sulle cartelle")
     p.add_argument("--json", help="salva anche i numeri delle cartelle in questo file JSON")
     args = p.parse_args(argv)
     if args.numero < 1:

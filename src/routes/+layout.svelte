@@ -24,8 +24,8 @@
 </script>
 
 <svelte:head>
-	<title>Tombola DMI</title>
-	<meta name="description" content="Tombola DMI: estrai i numeri, ridi con i meme." />
+	<title>Tombola di Matematica</title>
+	<meta name="description" content="Tombola di Matematica: estrai i numeri, ridi con i meme." />
 	<link rel="icon" href={favicon} />
 </svelte:head>
 

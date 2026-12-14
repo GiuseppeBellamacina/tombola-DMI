@@ -1,4 +1,4 @@
-"""Disegno delle cartelle nello stile "TOMBOLA DMI".
+"""Disegno delle cartelle nello stile "TOMBOLA DI MATEMATICA".
 
 Tutte le misure sono quelle della cartella originale (in punti tipografici,
 cartella larga 537.45 pt = 189.6 mm); per disegnarla più piccola o ruotata
@@ -120,7 +120,7 @@ def _clip_arrotondato(canvas, x, y, w, h, r):
 # --- cartella -------------------------------------------------------------------
 
 def disegna_cartella(canvas, griglia, numero: int, serie: int, colore: Color | None = None,
-                     titolo: str = "TOMBOLA DMI") -> None:
+                     titolo: str = "TOMBOLA DI MATEMATICA") -> None:
     """Disegna una cartella con origine in (0, 0) e dimensioni LARGHEZZA x ALTEZZA.
 
     griglia: 3x9 di interi (0 = casella vuota, con stella).

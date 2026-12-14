@@ -2,7 +2,7 @@
  * File JSON delle cartelle, condiviso fra sito e script Python (cartelle/genera_cartelle.py).
  *
  * {
- *   "formato": "tombola-dmi-cartelle", "versione": 2, "titolo": "TOMBOLA DMI",
+ *   "formato": "tombola-dmi-cartelle", "versione": 2, "titolo": "TOMBOLA DI MATEMATICA",
  *   "seme": 123,                       // seme della prima generazione
  *   "generazioni": [                   // una voce per ogni volta che si sono create cartelle
  *     { "seme": 123, "da": 1, "a": 120, "cartelle": 120, "intensita": 1, "data": "...", "origine": "web" }
@@ -76,7 +76,7 @@ export function leggiFile(testo: string): FileCartelle {
 	return {
 		formato: 'tombola-dmi-cartelle',
 		versione: 2,
-		titolo: typeof d.titolo === 'string' && d.titolo.trim() ? d.titolo : 'TOMBOLA DMI',
+		titolo: typeof d.titolo === 'string' && d.titolo.trim() ? d.titolo : 'TOMBOLA DI MATEMATICA',
 		seme: d.seme ?? generazioni[0]?.seme ?? null,
 		generazioni,
 		cartelle

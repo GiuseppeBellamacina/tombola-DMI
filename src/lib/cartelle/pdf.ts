@@ -110,7 +110,7 @@ export class DocumentoPdf {
 	pagine: Pagina[] = [];
 	private alfa = new Map<number, string>();
 	titolo: string;
-	constructor(titolo = 'Tombola DMI - Cartelle') {
+	constructor(titolo = 'Tombola di Matematica - Cartelle') {
 		this.titolo = titolo;
 	}
 
@@ -148,7 +148,7 @@ export class DocumentoPdf {
 		const gs = [...this.alfa].map(([a, n]) => `/${n} << /Type /ExtGState /ca ${f(a)} >>`).join(' ');
 		obj(4, `<< /ProcSet [/PDF /Text] /Font << /F1 3 0 R >> /ExtGState << ${gs} >> >>`);
 		const titolo = codifica(this.titolo).map((c) => String.fromCharCode(c)).join('').replace(/[()\\]/g, '\\$&');
-		obj(5, `<< /Title (${titolo}) /Producer (Tombola DMI) >>`);
+		obj(5, `<< /Title (${titolo}) /Producer (Tombola di Matematica) >>`);
 		for (let i = 0; i < np; i++) {
 			const p = this.pagine[i];
 			obj(idPagina(i), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(p.larghezza)} ${f(p.altezza)}] /Resources 4 0 R /Contents ${idPagina(i) + 1} 0 R >>`);
