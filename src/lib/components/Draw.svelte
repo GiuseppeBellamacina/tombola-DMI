@@ -3,12 +3,24 @@
 	import { memeFor } from '#lib/memes.ts';
 	import Confetti from './Confetti.svelte';
 	import { celebrate } from '#lib/lights.ts';
+	import { onMount } from 'svelte';
+	import { battute } from '#lib/battute.ts';
 	import { partita } from '#lib/partita.svelte.ts';
 
 	let confetti: Confetti;
 	let spinning = $state(false);
 	let shown = $state<number | null>(null); // numero mostrato nella palla grande (anche durante il rullo)
 	let confirmReset = $state(false);
+
+	// prima dell'inizio nel riquadro girano le battute, in ordine casuale (il rimescolamento parte dopo il caricamento)
+	let ordine = $state(battute.map((_, i) => i));
+	let k = $state(0);
+	const natale = ['🎄', '🎅', '⭐', '🎁', '⛄', '🦌', '🔔', '🍪', '🧦', '❄️', '🤶', '🕯️'];
+	onMount(() => {
+		ordine = battute.map((_, i) => i).sort(() => Math.random() - 0.5);
+		const t = setInterval(() => (k = (k + 1) % ordine.length), 6500);
+		return () => clearInterval(t);
+	});
 
 	const cur = $derived(game.preview ?? game.current);
 	const meme = $derived(cur && !spinning ? memeFor(cur) : null);
@@ -49,7 +61,7 @@
 <aside class="panel">
 	<div class="ballwrap">
 		<div class="bigball" class:spin={spinning} class:empty={big === null}>
-			{#key spinning ? 0 : cur}<span class="num" class:land={!spinning && big !== null}>{big ?? '?'}</span>{/key}
+			{#key spinning ? 0 : (cur ?? 'e' + k)}<span class="num" class:land={!spinning}>{big ?? natale[k % natale.length]}</span>{/key}
 		</div>
 	</div>
 
@@ -70,7 +82,12 @@
 					</div>
 				{/key}
 			{:else}
-				<p class="hint">{game.done ? 'TOMBOLA! Sono usciti tutti i numeri.' : spinning ? 'Estrazione in corso…' : 'Premi ESTRAI per far partire la tombola'}</p>
+				{#if !game.done && !spinning}
+					{#key k}<p class="joke">{battute[ordine[k]]}</p>{/key}
+					<p class="start">Premi ESTRAI per iniziare</p>
+				{:else}
+					<p class="hint">{game.done ? 'TOMBOLA! Sono usciti tutti i numeri.' : 'Estrazione in corso…'}</p>
+				{/if}
 			{/if}
 		</div>
 		<p class="cap">{meme?.caption ?? ''}</p>
@@ -105,7 +122,7 @@
 		box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--gold), 0 0 40px rgb(247 185 40 / .6), inset 0 -10px 20px rgb(0 0 0 / .2);
 		color: var(--ink);
 	}
-	.bigball.empty { filter: saturate(.4) brightness(.9); }
+	
 	.bigball.spin { animation: shake .18s linear infinite; }
 	.num { font-family: var(--display); font-size: clamp(3.4rem, 9vw, 5.6rem); line-height: 1; }
 	.num.land { animation: land .7s cubic-bezier(.2, 1.7, .4, 1); }
@@ -122,6 +139,8 @@
 	.fill .bg { position: absolute; inset: 0; object-fit: cover; filter: blur(18px) brightness(.7); transform: scale(1.2); }
 	.soon { font-size: 4rem; }
 	.cap { margin: 12px 4px 2px; min-height: 2.6em; display: grid; place-items: center; font-weight: 800; font-size: clamp(1.2rem, 1.5vw, 1.55rem); line-height: 1.2; text-wrap: balance; }
+	.joke { margin: 0; padding: 0 22px; font-family: var(--display); font-weight: 400; font-size: clamp(1.15rem, 1.5vw, 1.5rem); line-height: 1.3; text-align: center; text-wrap: balance; animation: fadein .6s ease-out; }
+	.start { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-size: .9rem; opacity: .75; }
 	.hint { margin: 0; padding: 0 16px; opacity: .85; font-weight: 600; }
 
 	.go {
