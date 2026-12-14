@@ -114,7 +114,7 @@
 </aside>
 
 <style>
-	.panel { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px; border-radius: 26px; background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .05)); border: 2px solid rgb(247 185 40 / .6); box-shadow: 0 10px 30px rgb(0 0 0 / .35); backdrop-filter: blur(4px); }
+	.panel { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px; border-radius: 26px; background: linear-gradient(180deg, rgb(26 70 126 / .78), rgb(6 20 52 / .84)); border: 2px solid rgb(247 185 40 / .55); box-shadow: 0 10px 30px rgb(0 0 0 / .4), inset 0 0 30px rgb(120 200 255 / .08); backdrop-filter: blur(6px); }
 	.ballwrap { perspective: 600px; }
 	.bigball {
 		width: clamp(130px, 22vw, 190px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
@@ -130,9 +130,9 @@
 	@keyframes shake { 0%, 100% { transform: translate(0) rotate(0); } 25% { transform: translate(-4px, 3px) rotate(-3deg); } 75% { transform: translate(4px, -3px) rotate(3deg); } }
 
 	/* dimensioni fisse: il riquadro non cambia forma qualunque sia il meme */
-	.memecard { width: 100%; border-radius: 18px; background: rgb(10 3 35 / .55); padding: 10px; text-align: center; }
+	.memecard { width: 100%; border-radius: 18px; background: rgb(5 16 42 / .55); padding: 10px; text-align: center; }
 	.memecard.blank { visibility: hidden; } /* senza meme: riquadro nascosto ma stesso ingombro */
-	.media { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #000; display: grid; place-items: center; }
+	.media { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: #050d26; display: grid; place-items: center; }
 	.fill { position: absolute; inset: 0; display: grid; place-items: center; animation: fadein .45s ease-out; }
 	@keyframes fadein { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 	.fill :is(img, video) { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }

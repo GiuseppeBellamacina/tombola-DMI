@@ -2,7 +2,7 @@
 	import Board from '#lib/components/Board.svelte';
 	import Draw from '#lib/components/Draw.svelte';
 	import Debug from '#lib/components/Debug.svelte';
-	import Snow from '#lib/components/Snow.svelte';
+	import Paesaggio from '#lib/components/Paesaggio.svelte';
 	import Premi from '#lib/components/Premi.svelte';
 	import { strip } from '#lib/lights.ts';
 
@@ -26,7 +26,7 @@
 	// stelline di contorno a ogni stella grande: [sinistra %, alto %, grandezza px, colore, ritardo s]
 	const minis: [number, number, number, string, number][] = [
 		[-38, 6, 26, '#ffd84a', 0], [112, -14, 20, '#ffffff', 0.8], [124, 52, 30, '#f7b928', 1.6],
-		[-26, 88, 20, '#9be7ff', 2.2], [40, 118, 24, '#e63950', 0.4], [60, -34, 18, '#1fb38f', 1.2]
+		[-26, 88, 20, '#9be7ff', 2.2], [40, 118, 24, '#ff9bd0', 0.4], [60, -34, 18, '#1fb38f', 1.2]
 	];
 </script>
 
@@ -43,7 +43,7 @@
 	</div>
 {/snippet}
 
-<Snow />
+<Paesaggio />
 <div class="page">
 <main>
 <div class="fit" {@attach fit}>
@@ -84,13 +84,13 @@
 	/* raggiera e fascio di luce che escono da dietro l'insegna */
 	.rays {
 		position: absolute; z-index: -2; left: 50%; top: 50%; width: min(2200px, 220vw); aspect-ratio: 1; translate: -50% -50%; pointer-events: none;
-		background: repeating-conic-gradient(from 0deg, rgb(255 236 190 / .17) 0 5deg, transparent 5deg 15deg);
+		background: repeating-conic-gradient(from 0deg, rgb(170 255 235 / .09) 0 5deg, transparent 5deg 15deg);
 		-webkit-mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%); mask: radial-gradient(circle, #000 0, rgb(0 0 0 / .5) 22%, transparent 52%);
 		animation: spin 140s linear infinite;
 	}
 	.beam {
 		position: absolute; z-index: -1; left: 50%; bottom: 40%; width: min(760px, 90%); height: 100vh; translate: -50% 0; pointer-events: none;
-		background: linear-gradient(to top, rgb(255 226 150 / .55), rgb(255 200 255 / .16) 55%, transparent 100%);
+		background: linear-gradient(to top, rgb(150 240 255 / .38), rgb(200 180 255 / .10) 55%, transparent 100%);
 		clip-path: polygon(30% 100%, 70% 100%, 100% 0, 0 0); filter: blur(10px); animation: beam 5s ease-in-out infinite;
 	}
 	@keyframes spin { to { rotate: 360deg; } }
@@ -108,8 +108,8 @@
 
 	.sign {
 		position: relative; container-type: inline-size; flex: 0 1 860px; min-width: 0; text-align: center; padding: 40px 44px 38px; border-radius: 28px;
-		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #f2566a, #c61d37 55%, #9c0f27); border: 7px solid var(--gold);
-		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25); animation: glow 2.4s ease-in-out infinite;
+		background: linear-gradient(180deg, rgb(255 255 255 / .3), rgb(255 255 255 / 0) 42%), linear-gradient(180deg, #2a78b0, #17487f 55%, #0b2757); border: 7px solid var(--gold);
+		box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .35); animation: glow 2.4s ease-in-out infinite;
 	}
 	.strip { position: absolute; display: flex; justify-content: space-between; align-items: center; }
 	.strip.top, .strip.bottom { left: 24px; right: 24px; height: 12px; flex-direction: row; }
@@ -118,11 +118,11 @@
 	h1 {
 		margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(1rem, 5.8cqw, 3.4rem); line-height: 1.1; white-space: nowrap; color: #fff;
 		-webkit-text-stroke: clamp(3px, .5vw, 6px) var(--gold); paint-order: stroke fill;
-		text-shadow: 1px 1px 0 #7a0f22, 2px 2px 0 #7a0f22, 3px 3px 0 #7a0f22, 4px 4px 0 #6b0d1f, 5px 5px 0 #6b0d1f, 6px 7px 0 #5a0b1a, 0 0 28px rgb(255 220 120 / .55);
+		text-shadow: 1px 1px 0 #0b2a5c, 2px 2px 0 #0b2a5c, 3px 3px 0 #0b2a5c, 4px 4px 0 #082350, 5px 5px 0 #082350, 6px 7px 0 #061b40, 0 0 28px rgb(255 220 120 / .55);
 	}
 	.sub {
 		display: inline-block; margin: 14px 0 0; padding: 4px 20px; white-space: nowrap;
-		font-size: clamp(.7rem, 1.6vw, 1.1rem); font-weight: 800; letter-spacing: .04em; background: #2a1005; color: #fff; border: 2px solid var(--gold); border-radius: 999px;
+		font-size: clamp(.7rem, 1.6vw, 1.1rem); font-weight: 800; letter-spacing: .04em; background: #06142e; color: #fff; border: 2px solid var(--gold); border-radius: 999px;
 	}
 	@keyframes glow { 0%, 100% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 18px rgb(247 185 40 / .3); } 50% { box-shadow: 0 0 0 3px #7a4a00, 0 14px 30px rgb(0 0 0 / .45), inset 0 0 40px rgb(0 0 0 / .25), 0 0 44px rgb(247 185 40 / .75); } }
 

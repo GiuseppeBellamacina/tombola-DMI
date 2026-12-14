@@ -21,7 +21,7 @@
 
 <style>
 	.board { display: grid; gap: clamp(5px, 1vw, 10px); }
-	.row { display: flex; align-items: center; background: linear-gradient(180deg, #fff, var(--t)); border-radius: 999px; padding: 4px; box-shadow: 0 4px 0 rgb(0 0 0 / 0.25), inset 0 0 0 2px var(--c); }
+	.row { display: flex; align-items: center; background: linear-gradient(180deg, rgb(34 78 140 / .78), rgb(9 28 68 / .82)); border-radius: 999px; padding: 4px; box-shadow: 0 4px 0 rgb(0 0 0 / 0.3), inset 0 0 0 2px color-mix(in srgb, var(--c) 75%, transparent), 0 0 16px color-mix(in srgb, var(--c) 18%, transparent); backdrop-filter: blur(3px); }
 	.label {
 		flex: 0 0 clamp(54px, 9vw, 108px); text-align: center; color: #fff; font-weight: 800; font-size: clamp(.7rem, 1.4vw, 1.25rem);
 		padding: clamp(4px, 1vw, 12px) 0; border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--c), #fff 25%), var(--c)); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .15);
