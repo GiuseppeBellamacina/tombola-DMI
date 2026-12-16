@@ -37,9 +37,17 @@
 
 	let waiting = $state(false); // avviso di vincita aperto: si estrae dopo «Avanti»
 
+	let onAmbo = () => {};
+	let ambo = $state(false); // scritta a tutto schermo prima del secondo numero
+
 	async function extract() {
 		if (spinning || waiting || game.done) return;
 		waiting = true;
+		if (game.drawn.length === 1) {
+			ambo = true;
+			await new Promise<void>((r) => { const t = setTimeout(r, 3500); onAmbo = () => { clearTimeout(t); r(); }; });
+			ambo = false;
+		}
 		await partita.avvisa(); // eventuali vincite dell'ultimo numero, annunciate solo ora
 		waiting = false;
 		spinning = true;
@@ -64,6 +72,10 @@
 
 <svelte:window onkeydown={onkey} />
 <Confetti bind:this={confetti} />
+
+{#if ambo}
+	<button class="ambo" onclick={() => onAmbo()}>Chi ha detto ambo<br />esca fuori</button>
+{/if}
 
 <aside class="panel">
 	<div class="ballwrap">
@@ -121,6 +133,13 @@
 </aside>
 
 <style>
+	.ambo {
+		position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 4vw; border: 0; cursor: pointer; text-align: center;
+		background: rgb(10 4 20 / .92); font-family: var(--display); font-size: clamp(3rem, 13vw, 13rem); line-height: 1.05; text-wrap: balance; color: #fff;
+		-webkit-text-stroke: clamp(3px, .6vw, 10px) var(--gold); paint-order: stroke fill; text-shadow: 0 0 40px rgb(247 185 40 / .8), 6px 8px 0 #7a0f22;
+		animation: boom .6s cubic-bezier(.2, 1.6, .4, 1);
+	}
+	@keyframes boom { from { transform: scale(.2) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
 	.panel { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px; border-radius: 26px; background: linear-gradient(180deg, rgb(26 70 126 / .78), rgb(6 20 52 / .84)); border: 2px solid rgb(247 185 40 / .55); box-shadow: 0 10px 30px rgb(0 0 0 / .4), inset 0 0 30px rgb(120 200 255 / .08); backdrop-filter: blur(6px); }
 	.ballwrap { perspective: 600px; }
 	.bigball {
